@@ -1,22 +1,23 @@
 from __future__ import annotations
 import argparse
 import csv
-import json
 import math
 import random
-import shlex
 import shutil
-import sys
 import urllib.request
 from pathlib import Path
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
 WIKITEXT2_TRAIN_URL = 'https://raw.githubusercontent.com/pytorch/examples/main/word_language_model/data/wikitext-2/train.txt'
 WIKITEXT2_VAL_URL = 'https://raw.githubusercontent.com/pytorch/examples/main/word_language_model/data/wikitext-2/valid.txt'
+
+# tiny 数据用于快速试运行；正式报告中的实验使用 WikiText-2。
 TINY_TRAIN_TEXT = '\nThe small robot reads a signal and makes a choice.\nThe light turns on when the room becomes dark.\nThe system observes input, transforms information, and creates output.\nA model can predict the next token when it has seen a pattern before.\nEngineers test one change at a time and record the result.\n'
 TINY_VAL_TEXT = '\nThe system reads input and predicts the next signal.\nEngineers observe the output and improve the model.\n'
 
+# 数据处理：字符级 tokenizer，把字符和数字编号互相转换。
 class CharTokenizer:
 
     def __init__(self, text: str) -> None:
@@ -47,6 +48,7 @@ class CharTokenizer:
                 pieces.append(self.itos[token_id])
         return ''.join(pieces)
 
+# 模型结构：下面几个类组成一个简化版 GPT/Transformer。
 class CausalSelfAttention(nn.Module):
 
     def __init__(self, n_embd: int, n_head: int, block_size: int, dropout: float) -> None:
@@ -58,7 +60,7 @@ class CausalSelfAttention(nn.Module):
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         seq_len = x.size(1)
-        mask = self.causal_mask[:seq_len, :seq_len]
+        mask = getattr(self, 'causal_mask')[:seq_len, :seq_len]
         (out, _) = self.attn(x, x, x, attn_mask=mask, need_weights=False)
         return self.dropout(out)
 
@@ -121,6 +123,7 @@ class MiniGPT(nn.Module):
             idx = torch.cat((idx, next_idx), dim=1)
         return idx
 
+# 命令行参数：用参数控制数据、模型大小、训练步数和输出目录。
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description='训练或加载一个面向初学者的字符级 Mini GPT。')
     parser.add_argument('--dataset', choices=['wikitext2', 'tiny'], default='tiny', help='训练数据：tiny 为内置小文本，wikitext2 为仓库附带数据。')
@@ -192,6 +195,7 @@ def download_wikitext2(data_dir: Path, train_url: str, validation_url: str) -> t
     print(f'Data ready: {raw_dir}')
     return (train_file, val_file)
 
+# 数据读取：可以使用内置 tiny 文本，也可以使用 WikiText-2 文本。
 def load_texts(args: argparse.Namespace) -> tuple[str, str, dict[str, str]]:
     if args.dataset == 'tiny':
         train_text = (TINY_TRAIN_TEXT.strip() + '\n') * 100
@@ -207,6 +211,7 @@ def load_texts(args: argparse.Namespace) -> tuple[str, str, dict[str, str]]:
 def make_tensor(text: str, tokenizer: CharTokenizer) -> torch.Tensor:
     return torch.tensor(tokenizer.encode(text), dtype=torch.long)
 
+# 训练批次：x 是输入字符，y 是每个位置的下一个字符。
 def get_batch(data: torch.Tensor, batch_size: int, block_size: int, device: torch.device, generator: torch.Generator) -> tuple[torch.Tensor, torch.Tensor]:
     if len(data) < block_size + 1:
         raise ValueError('Dataset is too small for the selected block size.')
@@ -215,6 +220,7 @@ def get_batch(data: torch.Tensor, batch_size: int, block_size: int, device: torc
     y = torch.stack([data[start + 1:start + block_size + 1] for start in starts])
     return (x.to(device), y.to(device))
 
+# 评估：在训练集和验证集上计算平均 loss。
 @torch.no_grad()
 def estimate_loss(model: MiniGPT, train_data: torch.Tensor, val_data: torch.Tensor, args: argparse.Namespace, device: torch.device) -> tuple[float, float]:
     model.eval()
@@ -238,6 +244,7 @@ def safe_perplexity(loss: float) -> float:
     except OverflowError:
         return float('inf')
 
+# 文本生成：从 prompt 开始，让模型一个字符一个字符往后写。
 def generate_text(model: MiniGPT, tokenizer: CharTokenizer, prompt: str, args: argparse.Namespace, device: torch.device) -> str:
     model.eval()
     token_ids = tokenizer.encode(prompt)
@@ -251,6 +258,7 @@ def generate_text(model: MiniGPT, tokenizer: CharTokenizer, prompt: str, args: a
     model.train()
     return tokenizer.decode(out[0].tolist())
 
+# 输出结果：保存 loss 记录和 SVG 曲线，方便写实验报告。
 def write_loss_history(history: list[dict[str, float]], output_dir: Path) -> Path:
     path = output_dir / 'loss_history.csv'
     with path.open('w', encoding='utf-8', newline='') as csv_file:
@@ -314,6 +322,7 @@ def jsonable_args(args: argparse.Namespace) -> dict[str, object]:
             result[key] = value
     return result
 
+# 输出统一放到 output/ 子目录，避免和提交文件混在一起。
 def prepare_output_dir(output_dir: Path, overwrite: bool) -> Path:
     project_root = Path(__file__).resolve().parent
     output_root_path = project_root / 'output'
@@ -347,6 +356,7 @@ def load_checkpoint_and_generate(args: argparse.Namespace, device: torch.device)
     print('\n--- generated from checkpoint ---')
     print(generated)
 
+# 主流程：准备数据 -> 建立模型 -> 训练 -> 评估 -> 保存结果。
 def main() -> None:
     args = parse_args()
     validate_args(args)
@@ -393,11 +403,6 @@ def main() -> None:
     curve_path = write_loss_curve_svg(history, args.output_dir)
     model_path = args.output_dir / 'model.pt'
     torch.save({'model_state_dict': model.state_dict(), 'vocab': tokenizer.itos, 'args': jsonable_args(args)}, model_path)
-    final = history[-1]
-    metrics = {'command': shlex.join([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]]), 'argv': sys.argv, 'source': source, 'device': str(device), 'train_characters': len(train_text), 'validation_characters': len(val_text), 'vocab_size': tokenizer.vocab_size, 'parameter_count': sum((p.numel() for p in model.parameters())), 'final_train_loss': final['train_loss'], 'final_val_loss': final['val_loss'], 'final_train_perplexity': final['train_ppl'], 'final_val_perplexity': final['val_ppl'], 'outputs': {'loss_history': str(history_path), 'loss_curve': str(curve_path), 'generated_before': str(args.output_dir / 'generated_before.txt'), 'generated_after': str(args.output_dir / 'generated_after.txt'), 'model': str(model_path)}, 'args': jsonable_args(args)}
-    metrics_path = args.output_dir / 'metrics.json'
-    metrics_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding='utf-8')
-    print(f'metrics: {metrics_path}')
     print(f'loss history: {history_path}')
     print(f'loss curve: {curve_path}')
     print(f'model: {model_path}')

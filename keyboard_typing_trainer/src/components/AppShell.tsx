@@ -7,21 +7,24 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { useI18n } from '../i18n'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Trail Map', icon: Compass, end: true },
-  { to: '/library', label: 'Library', icon: BookOpen },
+  { to: '/', labelKey: 'home', icon: Compass, end: true },
+  { to: '/library', labelKey: 'library', icon: BookOpen, end: false },
   {
     to: '/progress',
-    label: 'Progress',
+    labelKey: 'progress',
     icon: ChartNoAxesColumnIncreasing,
+    end: false,
   },
-  { to: '/settings', label: 'Settings', icon: Settings },
-]
+  { to: '/settings', labelKey: 'settings', icon: Settings, end: false },
+] as const
 
 export function AppShell() {
   const location = useLocation()
   const mainRef = useRef<HTMLElement>(null)
+  const { text } = useI18n()
 
   useEffect(() => {
     mainRef.current?.focus()
@@ -31,21 +34,21 @@ export function AppShell() {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
-        Skip to main content
+        {text.app.skipLink}
       </a>
       <header className="site-header">
-        <NavLink className="brand" to="/" aria-label="Key Trail home">
+        <NavLink className="brand" to="/" aria-label={text.app.homeLabel}>
           <span className="brand-mark" aria-hidden="true">
             <Keyboard size={24} strokeWidth={2.25} />
           </span>
           <span>
             <strong>Key Trail</strong>
-            <small>type steady, travel far</small>
+            <small>{text.app.tagline}</small>
           </span>
         </NavLink>
 
-        <nav className="main-nav" aria-label="Main navigation">
-          {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
+        <nav className="main-nav" aria-label={text.app.navLabel}>
+          {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -55,7 +58,7 @@ export function AppShell() {
               }
             >
               <Icon size={18} aria-hidden="true" />
-              <span>{label}</span>
+              <span>{text.app.nav[labelKey]}</span>
             </NavLink>
           ))}
         </nav>
@@ -69,9 +72,9 @@ export function AppShell() {
         <Outlet />
       </main>
       <footer className="site-footer">
-        <span>Local-first learning</span>
+        <span>{text.app.footerLocal}</span>
         <span aria-hidden="true">·</span>
-        <span>No account. No ads. No tracking.</span>
+        <span>{text.app.footerPrivacy}</span>
       </footer>
     </div>
   )

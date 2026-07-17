@@ -27,9 +27,14 @@ import {
   createPracticeState,
   practiceReducer,
 } from '../domain/practiceEngine'
-import { buildPracticeTarget, getWordAtCursor } from '../domain/text'
+import {
+  buildPracticeTarget,
+  getCharacterSpeechLabel,
+  getCompletedWordBeforeCursor,
+} from '../domain/text'
 import type { SessionRecord } from '../domain/types'
 import { useElapsedTime } from '../hooks/useElapsedTime'
+import { useI18n } from '../i18n'
 import { speech } from '../services/speech'
 
 const ACTIVE_PRACTICE_KEY = 'key-trail-active-practice'
@@ -54,6 +59,7 @@ export default function Practice() {
     loading,
     progress,
   } = useAppData()
+  const { language, text } = useI18n()
   const course = kind === 'course' && id ? getCourse(id) : undefined
   const material =
     kind === 'material'
@@ -99,6 +105,8 @@ export default function Practice() {
   const pendingCode = useRef<string | null>(null)
   const compositionActive = useRef(false)
   const ignoreCompositionCommit = useRef(false)
+  const speechSequence = useRef(0)
+  const lastSpeechCue = useRef('')
   const saveInFlight = useRef(false)
   const completedSession = useRef<SessionRecord | null>(null)
   const mounted = useRef(false)
@@ -117,6 +125,31 @@ export default function Practice() {
   const focusInput = useCallback(() => {
     window.setTimeout(() => inputRef.current?.focus(), 0)
   }, [])
+
+  const speakPrompts = useCallback(
+    async (prompts: string[]) => {
+      if (prompts.length === 0) {
+        return
+      }
+      const sequence = speechSequence.current + 1
+      speechSequence.current = sequence
+      setSpeechError(null)
+
+      try {
+        for (const prompt of prompts) {
+          if (speechSequence.current !== sequence) {
+            return
+          }
+          await speech.speak(prompt)
+        }
+      } catch {
+        if (speechSequence.current === sequence) {
+          setSpeechError(text.practice.speechUnavailable)
+        }
+      }
+    },
+    [text.practice.speechUnavailable],
+  )
 
   const saveCompletedPractice = useCallback(() => {
     if (state.status !== 'completed' || saveInFlight.current) {
@@ -154,7 +187,7 @@ export default function Practice() {
           setSaveError(
             reason instanceof Error
               ? reason.message
-              : 'This result could not be saved.',
+              : text.practice.saveUnavailable,
           )
         }
       })
@@ -166,6 +199,7 @@ export default function Practice() {
     navigate,
     sessionId,
     state,
+    text.practice.saveUnavailable,
     title,
   ])
 
@@ -229,6 +263,51 @@ export default function Practice() {
 
   useEffect(() => () => speech.cancel(), [])
 
+  useEffect(() => {
+    if (settings.speechMode === 'off' || state.status === 'paused') {
+      speechSequence.current += 1
+      lastSpeechCue.current = ''
+      speech.cancel()
+      return
+    }
+
+    if (
+      !target ||
+      state.currentError !== null ||
+      !['ready', 'running', 'completed'].includes(state.status)
+    ) {
+      return
+    }
+
+    const cue = `${target}:${state.status}:${state.cursor}`
+    if (lastSpeechCue.current === cue) {
+      return
+    }
+    lastSpeechCue.current = cue
+
+    const prompts: string[] = []
+    const completedWord = getCompletedWordBeforeCursor(target, state.cursor)
+    if (completedWord) {
+      prompts.push(completedWord)
+    }
+
+    if (state.status !== 'completed') {
+      const nextCharacter = target[state.cursor]
+      if (nextCharacter !== undefined) {
+        prompts.push(getCharacterSpeechLabel(nextCharacter))
+      }
+    }
+
+    void speakPrompts(prompts)
+  }, [
+    settings.speechMode,
+    speakPrompts,
+    state.currentError,
+    state.cursor,
+    state.status,
+    target,
+  ])
+
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.repeat || event.nativeEvent.isComposing) {
       pendingCode.current = null
@@ -284,41 +363,28 @@ export default function Practice() {
     pendingCode.current = null
   }
 
-  async function speakCurrent() {
-    const currentWord = getWordAtCursor(target, state.cursor)
-    if (!currentWord) {
-      return
-    }
-    try {
-      setSpeechError(null)
-      await speech.speak(currentWord)
-    } catch {
-      setSpeechError('English speech is not available on this device.')
-    }
-  }
-
   const currentCharacter = target[state.cursor]
   const currentCharacterLabel =
-    currentCharacter === ' ' ? 'space' : currentCharacter
+    currentCharacter === ' ' ? text.common.space : currentCharacter
   const practiceAnnouncement =
     state.status === 'completed'
       ? saveStatus === 'failed'
-        ? 'Practice complete. The result was not saved.'
-        : 'Practice complete. Saving your result.'
+        ? text.practice.completeUnsaved
+        : text.practice.completeSaving
       : state.currentError
-        ? `Incorrect key. Try ${currentCharacterLabel} again.`
-        : `Next character: ${currentCharacterLabel}`
+        ? text.practice.incorrect(currentCharacterLabel)
+        : text.practice.nextCharacter(currentCharacterLabel)
 
   if (loading) {
-    return <div className="page-loading">Preparing your practice page...</div>
+    return <div className="page-loading">{text.practice.loading}</div>
   }
   if (!course && !material) {
     return (
       <div className="not-found paper-panel">
-        <h1>This trail is not here</h1>
-        <p>The course or material may have been removed from this device.</p>
+        <h1>{text.practice.missingTitle}</h1>
+        <p>{text.practice.missingBody}</p>
         <Link className="button button-primary" to="/library">
-          Return to library
+          {text.common.returnToLibrary}
         </Link>
       </div>
     )
@@ -326,10 +392,10 @@ export default function Practice() {
   if (courseLocked) {
     return (
       <div className="not-found paper-panel">
-        <h1>This trail is still locked</h1>
-        <p>Complete the course before it to open this practice.</p>
+        <h1>{text.practice.lockedTitle}</h1>
+        <p>{text.practice.lockedBody}</p>
         <Link className="button button-primary" to="/library">
-          Return to the course path
+          {text.practice.returnToCoursePath}
         </Link>
       </div>
     )
@@ -337,10 +403,10 @@ export default function Practice() {
   if (!target) {
     return (
       <div className="not-found paper-panel">
-        <h1>No practice characters found</h1>
-        <p>Change the text or turn off some skip options in Settings.</p>
+        <h1>{text.practice.emptyTitle}</h1>
+        <p>{text.practice.emptyBody}</p>
         <Link className="button button-primary" to="/library">
-          Return to library
+          {text.common.returnToLibrary}
         </Link>
       </div>
     )
@@ -353,25 +419,25 @@ export default function Practice() {
       <header className="practice-header">
         <Link className="icon-text-link" to="/library">
           <ArrowLeft aria-hidden="true" />
-          Leave trail
+          {text.practice.leaveTrail}
         </Link>
         <div className="practice-title">
           <span className="eyebrow">
-            {course ? `Course ${course.order} of 7` : 'My Materials'}
+            {course ? text.practice.courseOf(course.order) : text.practice.myMaterials}
           </span>
           <h1>{title}</h1>
         </div>
-        <div className="practice-live-stats" aria-label="Live practice stats">
+        <div className="practice-live-stats" aria-label={text.practice.liveStats}>
           <span>
-            <small>accuracy</small>
+            <small>{text.practice.accuracy}</small>
             <strong>{formatPercent(liveAccuracy)}</strong>
           </span>
           <span>
-            <small>errors</small>
+            <small>{text.practice.errors}</small>
             <strong>{state.errorAttempts}</strong>
           </span>
           <span>
-            <small>time</small>
+            <small>{text.practice.time}</small>
             <strong>{formatDuration(elapsedMs)}</strong>
           </span>
         </div>
@@ -379,19 +445,18 @@ export default function Practice() {
 
       {needsPhysicalKeyboardNotice && (
         <div className="inline-notice" role="note">
-          Key Trail scores are designed for a physical US QWERTY keyboard.
-          Connect one before starting this practice.
+          {text.practice.physicalKeyboardNotice}
         </div>
       )}
 
-      <div className="practice-toolbar" aria-label="Practice controls">
+      <div className="practice-toolbar" aria-label={text.practice.controls}>
         <span
           className={`typing-focus-status${
             inputFocused ? ' typing-focus-status-active' : ''
           }`}
           aria-live="polite"
         >
-          {inputFocused ? 'Typing active' : 'Select Continue typing'}
+          {inputFocused ? text.practice.typingActive : text.practice.selectContinue}
         </span>
         <button
           className="tool-button"
@@ -402,20 +467,13 @@ export default function Practice() {
           }}
         >
           {hintsVisible ? <EyeOff /> : <Eye />}
-          {hintsVisible ? 'Hide guide' : 'Show guide'}
+          {hintsVisible ? text.practice.hideGuide : text.practice.showGuide}
         </button>
         {settings.speechMode !== 'off' && (
-          <button
-            className="tool-button"
-            type="button"
-            onClick={() => {
-              void speakCurrent()
-              focusInput()
-            }}
-          >
+          <span className="tool-status">
             <Volume2 aria-hidden="true" />
-            Read word
-          </button>
+            {text.practice.automaticSpeechOn}
+          </span>
         )}
         <button
           className="tool-button"
@@ -433,17 +491,18 @@ export default function Practice() {
           }}
         >
           {state.status === 'paused' ? <Play /> : <Pause />}
-          {state.status === 'paused' ? 'Continue' : 'Pause'}
+          {state.status === 'paused'
+            ? text.practice.continue
+            : text.practice.pause}
         </button>
         <button
           className="tool-button"
           type="button"
           disabled={state.status === 'completed'}
           onClick={() => {
-            const confirmed = window.confirm(
-              'Restart this practice from the beginning?',
-            )
+            const confirmed = window.confirm(text.practice.restartConfirm)
             if (confirmed) {
+              lastSpeechCue.current = ''
               dispatch({ type: 'RESTART', at: Date.now() })
               focusInput()
             } else if (state.status === 'paused') {
@@ -454,21 +513,20 @@ export default function Practice() {
           }}
         >
           <RotateCcw aria-hidden="true" />
-          Restart
+          {text.practice.restart}
         </button>
       </div>
 
       {abandonedNotice && (
         <div className="inline-notice" role="status">
-          Your previous practice was left unfinished. No score or streak was
-          changed.
+          {text.practice.abandonedNotice}
         </div>
       )}
 
       <div
         className="typing-surface"
         onClick={focusInput}
-        aria-label="Click to return focus to typing"
+        aria-label={text.practice.typingSurface}
       >
         <PracticeText
           target={target}
@@ -490,8 +548,8 @@ export default function Practice() {
         className="typing-input-capture"
         aria-label={
           state.status === 'completed'
-            ? 'Typing input. Practice complete.'
-            : `Typing input. Next character: ${currentCharacterLabel}`
+            ? text.practice.typingCompleteLabel
+            : text.practice.typingNextLabel(currentCharacterLabel)
         }
         autoCapitalize="off"
         autoComplete="off"
@@ -534,7 +592,7 @@ export default function Practice() {
             type="button"
             onClick={saveCompletedPractice}
           >
-            Retry saving
+            {text.practice.retrySaving}
           </button>
         </div>
       )}
@@ -552,9 +610,9 @@ export default function Practice() {
           aria-modal="false"
           aria-labelledby="pause-title"
         >
-          <span className="eyebrow">Trail paused</span>
-          <h2 id="pause-title">Rest your hands</h2>
-          <p>The timer is stopped. Continue whenever you are ready.</p>
+          <span className="eyebrow">{text.practice.pausedEyebrow}</span>
+          <h2 id="pause-title">{text.practice.pausedTitle}</h2>
+          <p>{text.practice.pausedBody}</p>
           <button
             ref={continueRef}
             className="button button-primary"
@@ -565,7 +623,7 @@ export default function Practice() {
             }}
           >
             <Play aria-hidden="true" />
-            Continue practice
+            {text.practice.continuePractice}
           </button>
         </section>
       )}
@@ -578,6 +636,7 @@ export default function Practice() {
         }
         lastCode={state.lastCode}
         visible={hintsVisible}
+        language={language}
       />
     </div>
   )

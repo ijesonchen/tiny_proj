@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -36,6 +37,10 @@ import {
   type AppData,
 } from './appData'
 
+function normalizeSettings(settings: AppSettings | undefined): AppSettings {
+  return { ...DEFAULT_SETTINGS, ...(settings ?? {}) }
+}
+
 export function AppDataProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const [dataRevision, setDataRevision] = useState(0)
@@ -45,6 +50,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   const [sessions, setSessions] = useState<SessionRecord[]>([])
   const [materials, setMaterials] = useState<Material[]>([])
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS)
+  const settingsTouched = useRef(false)
 
   const applyClearedState = useCallback(() => {
     setProgress(createInitialCourseProgress())
@@ -54,6 +60,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       current.filter((material) => material.origin === 'builtin'),
     )
     setSettings(DEFAULT_SETTINGS)
+    settingsTouched.current = false
     setDataRevision((revision) => revision + 1)
   }, [])
 
@@ -81,7 +88,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     setRewards(nextRewards)
     setSessions(nextSessions)
     setMaterials([...builtinMaterials, ...importedMaterials])
-    setSettings(savedSettings ?? DEFAULT_SETTINGS)
+    if (!settingsTouched.current) {
+      setSettings(normalizeSettings(savedSettings))
+    }
   }, [])
 
   useEffect(() => {
@@ -128,6 +137,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       : 'full'
   }, [settings.reduceMotion])
 
+  useEffect(() => {
+    document.documentElement.lang =
+      settings.language === 'zh' ? 'zh-CN' : 'en'
+  }, [settings.language])
+
   const completeSession = useCallback(
     async (session: SessionRecord) => {
       await saveCompletedSession(session)
@@ -169,6 +183,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   )
 
   const updateSettings = useCallback(async (nextSettings: AppSettings) => {
+    settingsTouched.current = true
     setSettings(nextSettings)
     await saveSettings(nextSettings)
   }, [])

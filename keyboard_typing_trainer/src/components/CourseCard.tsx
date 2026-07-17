@@ -1,6 +1,7 @@
 import { ArrowRight, LockKeyhole } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Course, CourseProgress } from '../domain/types'
+import { useI18n } from '../i18n'
 import { StarRating } from './StarRating'
 
 interface CourseCardProps {
@@ -14,6 +15,7 @@ export function CourseCard({
   progress,
   compact = false,
 }: CourseCardProps) {
+  const { text } = useI18n()
   const card = (
     <article
       className={`course-card course-card-accent-${course.order}${
@@ -31,7 +33,7 @@ export function CourseCard({
           <StarRating stars={progress.bestStars} />
         ) : (
           <span className="course-status">
-            {progress.unlocked ? 'Ready to explore' : 'Finish the trail before it'}
+            {progress.unlocked ? text.course.ready : text.course.locked}
           </span>
         )}
       </div>
@@ -45,11 +47,11 @@ export function CourseCard({
     <Link
       className="course-card-link"
       to={`/practice/course/${course.id}`}
-      aria-label={`Practice ${course.title}`}
+      aria-label={text.course.practiceLabel(course.title)}
     >
       {card}
     </Link>
   ) : (
-    <div aria-label={`${course.title} is locked`}>{card}</div>
+    <div aria-label={text.course.lockedLabel(course.title)}>{card}</div>
   )
 }

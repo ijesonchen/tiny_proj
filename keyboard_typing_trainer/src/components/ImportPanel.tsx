@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAppData } from '../context/appData'
+import { useI18n } from '../i18n'
 import {
   canUseDirectoryPicker,
   filesFromInput,
@@ -18,6 +19,7 @@ import {
 
 export function ImportPanel() {
   const { importMaterials } = useAppData()
+  const { text } = useI18n()
   const fileInput = useRef<HTMLInputElement>(null)
   const folderInput = useRef<HTMLInputElement>(null)
   const [preview, setPreview] = useState<ImportPreview | null>(null)
@@ -37,7 +39,7 @@ export function ImportPanel() {
       setPreview(await prepareImport(entries))
     } catch (reason) {
       setError(
-        reason instanceof Error ? reason.message : 'These files could not be read.',
+        reason instanceof Error ? reason.message : text.importPanel.readError,
       )
     } finally {
       setWorking(false)
@@ -58,7 +60,7 @@ export function ImportPanel() {
       setError(
         reason instanceof Error
           ? reason.message
-          : 'The folder could not be opened.',
+          : text.importPanel.folderError,
       )
     }
   }
@@ -73,14 +75,14 @@ export function ImportPanel() {
       setPreview(null)
       setMessage(
         saved === 0
-          ? 'Those materials are already in your library.'
-          : `Added ${saved} ${saved === 1 ? 'material' : 'materials'} to My Materials.`,
+          ? text.importPanel.alreadySaved
+          : text.importPanel.added(saved),
       )
     } catch (reason) {
       setError(
         reason instanceof Error
           ? reason.message
-          : 'The materials could not be saved.',
+          : text.importPanel.saveError,
       )
     } finally {
       setWorking(false)
@@ -90,11 +92,11 @@ export function ImportPanel() {
   return (
     <section className="import-panel paper-panel" aria-labelledby="import-title">
       <div>
-        <span className="eyebrow">Your own reading</span>
-        <h2 id="import-title">Bring a text trail</h2>
+        <span className="eyebrow">{text.importPanel.eyebrow}</span>
+        <h2 id="import-title">{text.importPanel.title}</h2>
         <p>
-          Import English <code>.txt</code> or <code>.md</code> files. Everything
-          stays on this device.
+          {text.importPanel.descriptionPrefix} <code>.txt</code> or{' '}
+          <code>.md</code> {text.importPanel.descriptionSuffix}
         </p>
       </div>
 
@@ -106,7 +108,7 @@ export function ImportPanel() {
           type="button"
         >
           <FileText aria-hidden="true" />
-          Choose files
+          {text.importPanel.chooseFiles}
         </button>
         <button
           className="button button-secondary"
@@ -115,7 +117,7 @@ export function ImportPanel() {
           type="button"
         >
           <FolderOpen aria-hidden="true" />
-          Choose folder
+          {text.importPanel.chooseFolder}
         </button>
       </div>
 
@@ -149,7 +151,7 @@ export function ImportPanel() {
       {working && (
         <div className="inline-notice" role="status">
           <Upload className="spin-slow" aria-hidden="true" />
-          Checking your files...
+          {text.importPanel.checking}
         </div>
       )}
       {error && (
@@ -168,10 +170,12 @@ export function ImportPanel() {
       {preview && (
         <div className="import-preview">
           <div>
-            <strong>{preview.acceptedFiles} ready to add</strong>
+            <strong>{text.importPanel.readyToAdd(preview.acceptedFiles)}</strong>
             <p>
-              {preview.replacements} punctuation replacements and{' '}
-              {preview.removedCharacters} non-ASCII characters cleaned.
+              {text.importPanel.cleaned(
+                preview.replacements,
+                preview.removedCharacters,
+              )}
             </p>
           </div>
           {preview.warnings.length > 0 && (
@@ -188,14 +192,14 @@ export function ImportPanel() {
               onClick={confirmImport}
               disabled={preview.materials.length === 0 || working}
             >
-              Add to library
+              {text.importPanel.addToLibrary}
             </button>
             <button
               className="button button-quiet"
               type="button"
               onClick={() => setPreview(null)}
             >
-              Cancel
+              {text.importPanel.cancel}
             </button>
           </div>
         </div>

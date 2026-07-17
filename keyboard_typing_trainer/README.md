@@ -9,7 +9,8 @@ Key Trail 是面向 10-12 岁儿童的英文 US QWERTY 盲打练习 PWA。应用
 - US QWERTY 虚拟键盘、指法区域和双手 Shift 提示。
 - Chrome/Edge 目录递归导入，Firefox/其它浏览器提供目录或多文件降级。
 - UTF-8 `.txt`/`.md` 素材导入、ASCII 规范化和导入限制。
-- Web Speech API 可选发音、本地历史、连续练习天数和 Markdown 报告。
+- Web Speech API 自动读出下一个字符，并在单词完成后读出完整单词。
+- 设置页支持英文/中文界面切换。
 - Service Worker 离线应用壳与更新提示。
 - 13 篇经过许可证、署名、适龄性和校验值门禁的儿童阅读材料；当前内置文本为 CC BY 4.0，发布门禁也允许准确标注的 CC BY 3.0。
 
@@ -226,6 +227,20 @@ npm run build
 - Firefox：核心练习、IndexedDB、报告、`webkitdirectory`/多文件降级。
 - Safari、手机和无物理键盘设备：不属于 MVP 验收范围。
 
+## 添加练习内容
+
+普通用户不需要修改项目文件。打开应用的 `Library` 页面，使用 `Choose files` 或 `Choose folder` 导入本地 UTF-8 `.txt` / `.md` 文件即可。导入文本会被规范化为 ASCII 练习文本，并保存到当前浏览器的 IndexedDB，不会写入 `public/materials/`，也不会上传。
+
+开发者如果要把新文本作为“内置素材”随应用发布，不能只把文件放进 `public/materials/`。内置素材必须走许可门禁：
+
+1. 将练习文本放到 `public/materials/<category>/<source>/...`。
+2. 将源文本快照放到 `public/materials/source/<category>/<source>/...`。
+3. 更新 `public/materials/manifest.json`，填写稳定 ID、来源、许可证、署名、hash、难度、适龄审核等字段。
+4. 更新 `public/materials/CONTENT_LICENSES.md` 和 `public/materials/source/LICENSE_EVIDENCE.md`。
+5. 运行 `npm run validate:materials`，再运行 `npm run build`。
+
+详细步骤见 [`docs/materials-guide.md`](docs/materials-guide.md)。
+
 ## 项目结构
 
 ```text
@@ -236,7 +251,7 @@ src/components/   可复用界面组件
 src/pages/        首页、课程、练习、结果、进度、设置
 public/materials/ 独立许可的源快照、练习文本和 manifest
 scripts/          素材发布门禁
-.trae/documents/  产品需求与技术架构
+docs/             产品需求、技术架构和素材维护指南
 ```
 
 ## 内容许可

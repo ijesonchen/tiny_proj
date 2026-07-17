@@ -2,9 +2,11 @@ import { RefreshCw, X } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { registerSW } from 'virtual:pwa-register'
+import { useI18n } from '../i18n'
 
 export function PwaUpdateToast() {
   const location = useLocation()
+  const { text } = useI18n()
   const [updateReady, setUpdateReady] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [updateServiceWorker] = useState(() =>
@@ -25,20 +27,20 @@ export function PwaUpdateToast() {
     <aside className="update-toast" role="status">
       <RefreshCw aria-hidden="true" />
       <div>
-        <strong>A fresh trail map is ready</strong>
-        <p>Refresh after your practice to use the update.</p>
+        <strong>{text.pwa.title}</strong>
+        <p>{text.pwa.body}</p>
       </div>
       <button
         className="button button-small button-primary"
         type="button"
         onClick={() => void updateServiceWorker(true)}
       >
-        Refresh
+        {text.pwa.refresh}
       </button>
       <button
         className="icon-button"
         type="button"
-        aria-label="Dismiss update notice"
+        aria-label={text.pwa.dismiss}
         onClick={() => setDismissed(true)}
       >
         <X aria-hidden="true" />

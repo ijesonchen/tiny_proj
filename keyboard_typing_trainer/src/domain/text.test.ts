@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildPracticeTarget,
+  getCharacterSpeechLabel,
+  getCompletedWordBeforeCursor,
   getWordAtCursor,
   normalizeAsciiText,
 } from './text'
@@ -50,5 +52,30 @@ describe('getWordAtCursor', () => {
 
   it('moves from whitespace to the next word', () => {
     expect(getWordAtCursor('steady hands', 6)).toBe('hands')
+  })
+})
+
+describe('getCompletedWordBeforeCursor', () => {
+  it('returns a word when the cursor reaches its trailing space', () => {
+    expect(getCompletedWordBeforeCursor('steady hands', 6)).toBe('steady')
+  })
+
+  it('returns the final word at the end of the target', () => {
+    expect(getCompletedWordBeforeCursor('steady hands', 12)).toBe('hands')
+  })
+
+  it('does not return a partial word', () => {
+    expect(getCompletedWordBeforeCursor('steady hands', 3)).toBe('')
+  })
+})
+
+describe('getCharacterSpeechLabel', () => {
+  it('uses spoken labels for whitespace and punctuation', () => {
+    expect(getCharacterSpeechLabel(' ')).toBe('space')
+    expect(getCharacterSpeechLabel('?')).toBe('question mark')
+  })
+
+  it('keeps letters as their own prompt', () => {
+    expect(getCharacterSpeechLabel('a')).toBe('a')
   })
 })

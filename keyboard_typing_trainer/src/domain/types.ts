@@ -5,7 +5,8 @@ export type PracticeStatus =
   | 'completed'
   | 'abandoned'
 
-export type SpeechMode = 'off' | 'manual' | 'delayed-error'
+export type SpeechMode = 'off' | 'automatic' | 'manual' | 'delayed-error'
+export type UiLanguage = 'en' | 'zh'
 
 export interface PracticeConfig {
   caseSensitive: boolean
@@ -128,6 +129,7 @@ export interface AppSettings {
   soundEnabled: boolean
   reduceMotion: boolean
   speechMode: SpeechMode
+  language: UiLanguage
   caseSensitive: boolean
   skipNonLetters: boolean
   skipPunctuation: boolean

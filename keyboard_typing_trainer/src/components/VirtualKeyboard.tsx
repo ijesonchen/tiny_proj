@@ -1,35 +1,57 @@
-import { getKeyboardHint, KEYBOARD_ROWS } from '../domain/keyboard'
+import { getKeyboardHint, KEYBOARD_ROWS, type Finger } from '../domain/keyboard'
+import type { UiLanguage } from '../domain/types'
+import { getTranslations } from '../i18n'
 
 interface VirtualKeyboardProps {
   targetCharacter: string
   lastCode?: string | null
   visible: boolean
+  language?: UiLanguage
 }
 
 export function VirtualKeyboard({
   targetCharacter,
   lastCode,
   visible,
+  language = 'en',
 }: VirtualKeyboardProps) {
+  const text = getTranslations(language)
   if (!visible) {
     return null
   }
 
   const hint = getKeyboardHint(targetCharacter)
+  const fingerLabels: Record<Finger, string> = {
+    'left-pinky': '左小指',
+    'left-ring': '左无名指',
+    'left-middle': '左中指',
+    'left-index': '左食指',
+    thumb: '拇指',
+    'right-index': '右食指',
+    'right-middle': '右中指',
+    'right-ring': '右无名指',
+    'right-pinky': '右小指',
+  }
+  const fingerLabel =
+    hint === null
+      ? ''
+      : language === 'zh'
+        ? fingerLabels[hint.finger]
+        : hint.fingerLabel
   return (
-    <section className="keyboard-guide" aria-label="Keyboard and finger guide">
+    <section className="keyboard-guide" aria-label={text.keyboard.guideLabel}>
       <div className="finger-callout" aria-live="polite">
         <span className="finger-dot" data-finger={hint?.finger ?? 'thumb'} />
         <span>
           {hint === null ? (
-            'Keep your hands relaxed.'
+            text.keyboard.relaxed
           ) : (
             <>
-              Use your <strong>{hint.fingerLabel}</strong>
+              {text.keyboard.useYour} <strong>{fingerLabel}</strong>
               {hint.needsShift && (
                 <>
                   {' '}
-                  and the <strong>opposite Shift</strong>
+                  {text.keyboard.andThe} <strong>{text.keyboard.oppositeShift}</strong>
                 </>
               )}
               .

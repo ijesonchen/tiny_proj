@@ -14,22 +14,24 @@ import { useAppData } from '../context/appData'
 import { getNextCourse } from '../data/courses'
 import { formatDuration, formatPercent } from '../domain/metrics'
 import { downloadMarkdownReport } from '../domain/report'
+import { useI18n } from '../i18n'
 
 export default function Result() {
   const { sessionId } = useParams()
   const { loading, sessions } = useAppData()
+  const { text } = useI18n()
   const session = sessions.find((entry) => entry.id === sessionId)
 
   if (loading) {
-    return <div className="page-loading">Stamping your trail card...</div>
+    return <div className="page-loading">{text.result.loading}</div>
   }
   if (!session) {
     return (
       <div className="not-found paper-panel">
-        <h1>Result not found</h1>
-        <p>This local practice result may have been cleared.</p>
+        <h1>{text.result.notFoundTitle}</h1>
+        <p>{text.result.notFoundBody}</p>
         <Link className="button button-primary" to="/">
-          Return to trail map
+          {text.result.returnToMap}
         </Link>
       </div>
     )
@@ -50,60 +52,55 @@ export default function Result() {
     <div className="result-page">
       <section className="result-hero">
         <div className="result-stamp" aria-hidden="true">
-          trail
-          <strong>complete</strong>
+          {text.result.stampTrail}
+          <strong>{text.result.stampComplete}</strong>
         </div>
-        <span className="eyebrow">Practice saved on this device</span>
-        <h1>Steady work!</h1>
+        <span className="eyebrow">{text.result.savedEyebrow}</span>
+        <h1>{text.result.title}</h1>
         <StarRating stars={session.stars} size="large" />
-        <p>
-          {session.accuracy >= 0.96
-            ? 'Your accuracy was excellent. Keep that calm rhythm.'
-            : session.accuracy >= 0.9
-              ? 'Strong work. One careful repeat can make this trail feel easy.'
-              : 'You completed the trail. Slow repeats build strong fingers.'}
-        </p>
+        <p>{text.result.message(session.accuracy)}</p>
       </section>
 
-      <section className="metric-grid result-metrics" aria-label="Practice result">
+      <section
+        className="metric-grid result-metrics"
+        aria-label={text.result.summaryLabel}
+      >
         <MetricCard
           icon={Target}
-          label="Accuracy"
+          label={text.result.accuracy}
           value={formatPercent(session.accuracy)}
-          detail={`${session.errors} ${session.errors === 1 ? 'error' : 'errors'} retried`}
+          detail={text.result.errorsRetried(session.errors)}
         />
         <MetricCard
           icon={Gauge}
-          label="Typing speed"
+          label={text.result.speed}
           value={`${Math.round(session.wpm)} WPM`}
-          detail={`${Math.round(session.cpm)} correct characters per minute`}
+          detail={text.result.cpmDetail(session.cpm)}
         />
         <MetricCard
           icon={Timer}
-          label="Active time"
+          label={text.result.activeTime}
           value={formatDuration(session.activeDurationMs)}
-          detail="Paused time was not counted"
+          detail={text.result.pausedNotCounted}
         />
       </section>
 
       <section className="result-notes paper-panel">
         <div>
-          <span className="eyebrow">Keys to revisit</span>
-          <h2>Useful clues for next time</h2>
+          <span className="eyebrow">{text.result.keysEyebrow}</span>
+          <h2>{text.result.cluesTitle}</h2>
         </div>
         {weakKeys.length === 0 ? (
           <div className="perfect-note">
             <ShieldCheck aria-hidden="true" />
-            <p>No error keys this time. Keep your shoulders relaxed.</p>
+            <p>{text.result.perfect}</p>
           </div>
         ) : (
           <div className="weak-key-list">
             {weakKeys.map(([character, stats]) => (
               <div className="weak-key" key={character}>
                 <kbd>{character === ' ' ? 'space' : character}</kbd>
-                <span>
-                  {stats.errors} of {stats.attempts} attempts needed a retry
-                </span>
+                <span>{text.result.weakKey(stats.errors, stats.attempts)}</span>
               </div>
             ))}
           </div>
@@ -116,13 +113,13 @@ export default function Result() {
             className="button button-primary button-large"
             to={`/practice/course/${nextCourse.id}`}
           >
-            Next: {nextCourse.shortTitle}
+            {text.result.nextPrefix}: {nextCourse.shortTitle}
             <ArrowRight aria-hidden="true" />
           </Link>
         )}
         <Link className="button button-secondary button-large" to={repeatPath}>
           <RotateCcw aria-hidden="true" />
-          Practice again
+          {text.result.practiceAgain}
         </Link>
         <button
           className="button button-quiet button-large"
@@ -130,11 +127,11 @@ export default function Result() {
           onClick={() => downloadMarkdownReport(session)}
         >
           <Download aria-hidden="true" />
-          Download report
+          {text.result.downloadReport}
         </button>
       </div>
       <Link className="text-link result-home-link" to="/">
-        Return to trail map
+        {text.result.returnToMap}
       </Link>
     </div>
   )

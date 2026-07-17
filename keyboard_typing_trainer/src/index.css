@@ -1084,6 +1084,23 @@ kbd {
   width: 16px;
 }
 
+.tool-status {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: var(--green);
+  background: var(--green-soft);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.tool-status svg {
+  width: 16px;
+}
+
 .practice-copy {
   position: relative;
   min-height: 280px;
@@ -1595,16 +1612,45 @@ kbd {
   cursor: pointer;
 }
 
+.setting-select {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 13px 0;
+  border-top: 1px dashed var(--line);
+}
+
 .setting-toggle strong,
-.setting-toggle small {
+.setting-toggle small,
+.setting-select strong,
+.setting-select small {
   display: block;
 }
 
-.setting-toggle small {
+.setting-toggle small,
+.setting-select small {
   max-width: 440px;
   margin-top: 3px;
   color: var(--ink-soft);
   line-height: 1.4;
+}
+
+.setting-select select {
+  min-width: 140px;
+  padding: 9px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper-white);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+}
+
+.setting-select select:focus-visible {
+  outline: 3px solid #1479c9;
+  outline-offset: 3px;
 }
 
 .setting-toggle input {
@@ -1924,7 +1970,8 @@ kbd {
     justify-content: flex-start;
   }
 
-  .tool-button {
+  .tool-button,
+  .tool-status {
     flex: 0 0 auto;
   }
 

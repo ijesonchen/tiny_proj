@@ -5,12 +5,14 @@ import {
   Eye,
   FileLock2,
   Gauge,
+  Languages,
   Trash2,
   Volume2,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useAppData } from '../context/appData'
-import type { AppSettings } from '../domain/types'
+import type { AppSettings, UiLanguage } from '../domain/types'
+import { useI18n } from '../i18n'
 
 interface SettingToggleProps {
   checked: boolean
@@ -43,6 +45,36 @@ function SettingToggle({
   )
 }
 
+interface SettingSelectProps {
+  label: string
+  description: string
+  value: UiLanguage
+  onChange: (value: UiLanguage) => void
+}
+
+function SettingSelect({
+  label,
+  description,
+  value,
+  onChange,
+}: SettingSelectProps) {
+  return (
+    <label className="setting-select">
+      <span>
+        <strong>{label}</strong>
+        <small>{description}</small>
+      </span>
+      <select
+        value={value}
+        onChange={(event) => onChange(event.target.value as UiLanguage)}
+      >
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+      </select>
+    </label>
+  )
+}
+
 export default function Settings() {
   const {
     settings,
@@ -51,6 +83,7 @@ export default function Settings() {
     resetEverything,
     storagePersistent,
   } = useAppData()
+  const { text } = useI18n()
   const [dataMessage, setDataMessage] = useState<string | null>(null)
   const [dataError, setDataError] = useState<string | null>(null)
   const [clearingData, setClearingData] = useState(false)
@@ -66,16 +99,16 @@ export default function Settings() {
     try {
       if (kind === 'history') {
         await resetHistory()
-        setDataMessage('Practice history and course progress were cleared.')
+        setDataMessage(text.settings.historyCleared)
       } else {
         await resetEverything()
-        setDataMessage('All local Key Trail data was cleared.')
+        setDataMessage(text.settings.allCleared)
       }
     } catch (reason) {
       setDataError(
         reason instanceof Error
           ? reason.message
-          : 'The local data could not be cleared.',
+          : text.settings.clearFailed,
       )
     } finally {
       setClearingData(false)
@@ -86,34 +119,47 @@ export default function Settings() {
     <div>
       <header className="page-heading">
         <div>
-          <span className="eyebrow">A calm space that fits you</span>
-          <h1>Settings</h1>
-          <p>
-            These choices stay in this browser. Advanced typing rules are here
-            so the first lesson stays simple.
-          </p>
+          <span className="eyebrow">{text.settings.eyebrow}</span>
+          <h1>{text.settings.title}</h1>
+          <p>{text.settings.intro}</p>
         </div>
       </header>
 
       <div className="settings-grid">
         <section className="settings-card">
           <div className="settings-card-heading">
+            <Languages aria-hidden="true" />
+            <div>
+              <span className="eyebrow">{text.settings.languageEyebrow}</span>
+              <h2>{text.settings.languageTitle}</h2>
+            </div>
+          </div>
+          <SettingSelect
+            value={settings.language}
+            label={text.settings.languageLabel}
+            description={text.settings.languageDescription}
+            onChange={(language) => patchSettings({ language })}
+          />
+        </section>
+
+        <section className="settings-card">
+          <div className="settings-card-heading">
             <Eye aria-hidden="true" />
             <div>
-              <span className="eyebrow">Guide</span>
-              <h2>Display and motion</h2>
+              <span className="eyebrow">{text.settings.guideEyebrow}</span>
+              <h2>{text.settings.guideTitle}</h2>
             </div>
           </div>
           <SettingToggle
             checked={settings.fingerHints}
-            label="Show keyboard and finger guide"
-            description="Highlight the next key with a written finger hint."
+            label={text.settings.fingerHintsLabel}
+            description={text.settings.fingerHintsDescription}
             onChange={(fingerHints) => patchSettings({ fingerHints })}
           />
           <SettingToggle
             checked={settings.reduceMotion}
-            label="Reduce motion"
-            description="Remove decorative movement and transitions."
+            label={text.settings.reduceMotionLabel}
+            description={text.settings.reduceMotionDescription}
             onChange={(reduceMotion) => patchSettings({ reduceMotion })}
           />
         </section>
@@ -122,42 +168,39 @@ export default function Settings() {
           <div className="settings-card-heading">
             <Volume2 aria-hidden="true" />
             <div>
-              <span className="eyebrow">Optional helper</span>
-              <h2>Speech</h2>
+              <span className="eyebrow">{text.settings.speechEyebrow}</span>
+              <h2>{text.settings.speechTitle}</h2>
             </div>
           </div>
           <SettingToggle
             checked={settings.speechMode !== 'off'}
-            label="Enable speech buttons"
-            description="Speech may be handled by your browser or operating system."
+            label={text.settings.speechLabel}
+            description={text.settings.speechDescription}
             onChange={(enabled) =>
-              patchSettings({ speechMode: enabled ? 'manual' : 'off' })
+              patchSettings({ speechMode: enabled ? 'automatic' : 'off' })
             }
           />
-          <p className="settings-note">
-            Key Trail does not send text itself. Your device's selected voice
-            may use an online system service.
-          </p>
+          <p className="settings-note">{text.settings.speechNote}</p>
         </section>
 
         <section className="settings-card">
           <div className="settings-card-heading">
             <Gauge aria-hidden="true" />
             <div>
-              <span className="eyebrow">Advanced</span>
-              <h2>Text matching</h2>
+              <span className="eyebrow">{text.settings.matchingEyebrow}</span>
+              <h2>{text.settings.matchingTitle}</h2>
             </div>
           </div>
           <SettingToggle
             checked={settings.caseSensitive}
-            label="Match capital letters"
-            description="Imported texts require the same upper- or lowercase."
+            label={text.settings.caseSensitiveLabel}
+            description={text.settings.caseSensitiveDescription}
             onChange={(caseSensitive) => patchSettings({ caseSensitive })}
           />
           <SettingToggle
             checked={settings.skipNonLetters}
-            label="Practice letters only"
-            description="Skip numbers and punctuation in imported texts."
+            label={text.settings.skipNonLettersLabel}
+            description={text.settings.skipNonLettersDescription}
             onChange={(skipNonLetters) =>
               patchSettings({
                 skipNonLetters,
@@ -169,8 +212,8 @@ export default function Settings() {
           />
           <SettingToggle
             checked={settings.skipPunctuation}
-            label="Skip punctuation"
-            description="Keep letters and numbers, but remove punctuation."
+            label={text.settings.skipPunctuationLabel}
+            description={text.settings.skipPunctuationDescription}
             onChange={(skipPunctuation) =>
               patchSettings({
                 skipPunctuation,
@@ -186,8 +229,8 @@ export default function Settings() {
           <div className="settings-card-heading">
             <FileLock2 aria-hidden="true" />
             <div>
-              <span className="eyebrow">Privacy</span>
-              <h2>Local data</h2>
+              <span className="eyebrow">{text.settings.privacyEyebrow}</span>
+              <h2>{text.settings.privacyTitle}</h2>
             </div>
           </div>
           <div className="storage-status">
@@ -195,13 +238,10 @@ export default function Settings() {
             <span>
               <strong>
                 {storagePersistent
-                  ? 'Persistent storage granted'
-                  : 'Browser-managed storage'}
+                  ? text.settings.persistentStorage
+                  : text.settings.browserStorage}
               </strong>
-              <small>
-                No account, ads, analytics, remote fonts, or uploaded practice
-                text.
-              </small>
+              <small>{text.settings.localOnly}</small>
             </span>
           </div>
           <div className="danger-actions">
@@ -211,15 +251,13 @@ export default function Settings() {
               disabled={clearingData}
               onClick={() => {
                 if (
-                  window.confirm(
-                    'Clear saved results, stars, and course progress?',
-                  )
+                  window.confirm(text.settings.clearProgressConfirm)
                 ) {
                   void clearLocalData('history')
                 }
               }}
             >
-              Clear progress
+              {text.settings.clearProgress}
             </button>
             <button
               className="button button-danger"
@@ -227,16 +265,14 @@ export default function Settings() {
               disabled={clearingData}
               onClick={() => {
                 if (
-                  window.confirm(
-                    'Clear every local material, result, setting, and offline cache?',
-                  )
+                  window.confirm(text.settings.clearEverythingConfirm)
                 ) {
                   void clearLocalData('everything')
                 }
               }}
             >
               <Trash2 aria-hidden="true" />
-              Clear everything
+              {text.settings.clearEverything}
             </button>
           </div>
           {dataMessage && (

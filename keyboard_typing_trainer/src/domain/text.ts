@@ -102,3 +102,56 @@ export function getWordAtCursor(text: string, cursor: number): string {
   }
   return text.slice(start, end)
 }
+
+export function getCompletedWordBeforeCursor(
+  text: string,
+  cursor: number,
+): string {
+  const completedIndex = cursor - 1
+  if (
+    completedIndex < 0 ||
+    completedIndex >= text.length ||
+    text[completedIndex] === ' '
+  ) {
+    return ''
+  }
+
+  if (cursor < text.length && text[cursor] !== ' ') {
+    return ''
+  }
+
+  let start = completedIndex
+  while (start > 0 && text[start - 1] !== ' ') {
+    start -= 1
+  }
+  return text.slice(start, cursor)
+}
+
+const CHARACTER_SPEECH_LABELS: Record<string, string> = {
+  ' ': 'space',
+  '.': 'period',
+  ',': 'comma',
+  ';': 'semicolon',
+  ':': 'colon',
+  '!': 'exclamation mark',
+  '?': 'question mark',
+  "'": 'apostrophe',
+  '"': 'quote',
+  '-': 'hyphen',
+  '+': 'plus',
+  '=': 'equals',
+  '/': 'slash',
+  '\\': 'backslash',
+  '@': 'at sign',
+  '#': 'hash',
+  '$': 'dollar sign',
+  '%': 'percent',
+  '&': 'ampersand',
+  '*': 'asterisk',
+  '(': 'left parenthesis',
+  ')': 'right parenthesis',
+}
+
+export function getCharacterSpeechLabel(character: string): string {
+  return CHARACTER_SPEECH_LABELS[character] ?? character
+}

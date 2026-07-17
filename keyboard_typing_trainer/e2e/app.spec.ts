@@ -54,7 +54,7 @@ test('completes the guided home-row practice and keeps the result', async ({
 test('persists accessibility and speech settings locally', async ({ page }) => {
   await page.goto('/settings')
   const speech = page.getByRole('checkbox', {
-    name: /Enable speech buttons/,
+    name: /Enable automatic speech/,
   })
   const reducedMotion = page.getByRole('checkbox', {
     name: /Reduce motion/,
@@ -67,6 +67,23 @@ test('persists accessibility and speech settings locally', async ({ page }) => {
   await expect(speech).toBeChecked()
   await expect(reducedMotion).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+})
+
+test('switches the interface language between English and Chinese', async ({
+  page,
+}) => {
+  await page.goto('/settings')
+  await page.getByLabel('Display language').selectOption('zh')
+  await expect(page.getByRole('heading', { name: '设置' })).toBeVisible()
+  await expect(page.getByRole('link', { name: '素材库' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '设置' })).toBeVisible()
+
+  await page.getByLabel('显示语言').selectOption('en')
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
 test('retries a completed result after a temporary storage failure', async ({
@@ -257,7 +274,7 @@ test('keeps the current character visible in a narrow long-text view', async ({
   expect(currentIsVisible).toBe(true)
 })
 
-test('reads the complete current word instead of its suffix', async ({ page }) => {
+test('automatically reads the next character and completed word', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window.speechSynthesis, 'getVoices', {
       configurable: true,
@@ -270,7 +287,11 @@ test('reads the complete current word instead of its suffix', async ({ page }) =
     Object.defineProperty(window.speechSynthesis, 'speak', {
       configurable: true,
       value: (utterance: SpeechSynthesisUtterance) => {
-        sessionStorage.setItem('key-trail-test-speech', utterance.text)
+        const spoken = JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+        ) as string[]
+        spoken.push(utterance.text)
+        sessionStorage.setItem('key-trail-test-speech', JSON.stringify(spoken))
         window.setTimeout(
           () => utterance.onend?.({} as SpeechSynthesisEvent),
           0,
@@ -280,20 +301,33 @@ test('reads the complete current word instead of its suffix', async ({ page }) =
   })
   await page.goto('/settings')
   await page
-    .getByRole('checkbox', { name: /Enable speech buttons/ })
+    .getByRole('checkbox', { name: /Enable automatic speech/ })
     .check()
   await page.goto('/practice/course/home-row')
   await expect(typingInput(page)).toBeFocused()
-  await page.keyboard.type('a')
-  await page.getByRole('button', { name: 'Read word' }).click()
+  await expect(page.getByText('Auto speech on')).toBeVisible()
 
   await expect
     .poll(() =>
       page.evaluate(() =>
-        sessionStorage.getItem('key-trail-test-speech'),
+        JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+        ) as string[],
       ),
     )
-    .toBe('asdf')
+    .toContain('a')
+
+  await page.keyboard.type('asdf')
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+        ) as string[],
+      ),
+    )
+    .toContain('asdf')
 })
 
 test('restores typing focus after guide and pause controls', async ({ page }) => {

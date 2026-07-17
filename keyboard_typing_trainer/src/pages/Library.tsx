@@ -10,26 +10,25 @@ import { CourseCard } from '../components/CourseCard'
 import { ImportPanel } from '../components/ImportPanel'
 import { useAppData } from '../context/appData'
 import { COURSES } from '../data/courses'
+import { useI18n } from '../i18n'
 
 export default function Library() {
   const { loading, progress, materials, removeMaterial } = useAppData()
+  const { text } = useI18n()
   const builtins = materials.filter((material) => material.origin === 'builtin')
   const imported = materials.filter((material) => material.origin === 'imported')
 
   if (loading) {
-    return <div className="page-loading">Arranging the bookshelves...</div>
+    return <div className="page-loading">{text.library.loading}</div>
   }
 
   return (
     <div>
       <header className="page-heading page-heading-library">
         <div>
-          <span className="eyebrow">Courses and reading</span>
-          <h1>Choose a trail</h1>
-          <p>
-            Start with the guided keyboard path, or bring an English text from
-            your own device.
-          </p>
+          <span className="eyebrow">{text.library.eyebrow}</span>
+          <h1>{text.library.title}</h1>
+          <p>{text.library.intro}</p>
         </div>
         <BookMarked size={72} strokeWidth={1.2} aria-hidden="true" />
       </header>
@@ -37,10 +36,10 @@ export default function Library() {
       <section className="section-block">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">Guided path</span>
-            <h2>Keyboard courses</h2>
+            <span className="eyebrow">{text.library.guidedEyebrow}</span>
+            <h2>{text.library.guidedTitle}</h2>
           </div>
-          <span className="section-note">Complete a lesson to open the next</span>
+          <span className="section-note">{text.library.guidedNote}</span>
         </div>
         <div className="course-grid">
           {COURSES.map((course) => {
@@ -61,10 +60,12 @@ export default function Library() {
       <section className="section-block" aria-labelledby="open-readers-title">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">Children · Open Readers</span>
-            <h2 id="open-readers-title">Verified reading trails</h2>
+            <span className="eyebrow">{text.library.readersEyebrow}</span>
+            <h2 id="open-readers-title">{text.library.readersTitle}</h2>
           </div>
-          <span className="section-note">{builtins.length} licensed excerpts</span>
+          <span className="section-note">
+            {text.library.licensedCount(builtins.length)}
+          </span>
         </div>
         <div className="reader-grid">
           {builtins.map((material) => (
@@ -73,25 +74,29 @@ export default function Library() {
                 <ShieldCheck aria-hidden="true" />
                 <span>{material.licenseName}</span>
               </div>
-              <span className="eyebrow">{material.difficulty} · open reader</span>
+              <span className="eyebrow">
+                {material.difficulty} · {text.library.openReader}
+              </span>
               <h3>{material.title}</h3>
               <p>{material.attribution}</p>
               {material.contentWarnings?.[0] && (
-                <small>Note: {material.contentWarnings[0]}</small>
+                <small>
+                  {text.library.note}: {material.contentWarnings[0]}
+                </small>
               )}
               <div className="reader-card-actions">
                 <Link
                   className="button button-small button-primary"
                   to={`/practice/material/${material.id}`}
                 >
-                  Practice excerpt
+                  {text.library.practiceExcerpt}
                 </Link>
                 <a
                   className="icon-button"
                   href={material.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={`Open source for ${material.title}`}
+                  aria-label={text.library.openSourceLabel(material.title)}
                 >
                   <ExternalLink aria-hidden="true" />
                 </a>
@@ -100,9 +105,8 @@ export default function Library() {
           ))}
         </div>
         <p className="content-license-link">
-          Every excerpt keeps its source snapshot and machine-checked license
-          record.{' '}
-          <Link to="/content/policy">Read the content release policy.</Link>
+          {text.library.licenseIntro}{' '}
+          <Link to="/content/policy">{text.library.licenseLink}</Link>
         </p>
       </section>
 
@@ -111,17 +115,19 @@ export default function Library() {
       <section className="section-block" aria-labelledby="my-materials-title">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">Stored only here</span>
-            <h2 id="my-materials-title">My Materials</h2>
+            <span className="eyebrow">{text.library.storedEyebrow}</span>
+            <h2 id="my-materials-title">{text.library.myMaterials}</h2>
           </div>
-          <span className="section-note">{imported.length} saved</span>
+          <span className="section-note">
+            {text.library.savedCount(imported.length)}
+          </span>
         </div>
 
         {imported.length === 0 ? (
           <div className="empty-state">
             <FileText aria-hidden="true" />
-            <h3>Your shelf is ready</h3>
-            <p>Import a plain English text above to add your first material.</p>
+            <h3>{text.library.emptyTitle}</h3>
+            <p>{text.library.emptyBody}</p>
           </div>
         ) : (
           <div className="material-list">
@@ -133,23 +139,27 @@ export default function Library() {
                 <div>
                   <span className="eyebrow">{material.relativePath}</span>
                   <h3>{material.title}</h3>
-                  <p>{material.normalizedText.split(/\s+/).length} words</p>
+                  <p>
+                    {text.library.words(
+                      material.normalizedText.split(/\s+/).length,
+                    )}
+                  </p>
                 </div>
                 <div className="material-actions">
                   <Link
                     className="button button-small button-primary"
                     to={`/practice/material/${material.id}`}
                   >
-                    Practice
+                    {text.library.practice}
                   </Link>
                   <button
                     className="icon-button"
                     type="button"
-                    aria-label={`Delete ${material.title}`}
+                    aria-label={text.library.deleteLabel(material.title)}
                     onClick={() => {
                       if (
                         window.confirm(
-                          `Remove "${material.title}" from this device?`,
+                          text.library.removeConfirm(material.title),
                         )
                       ) {
                         void removeMaterial(material.id)
@@ -167,15 +177,11 @@ export default function Library() {
 
       <section className="license-placeholder paper-panel">
         <div>
-          <span className="eyebrow">Release gate</span>
-          <h2>Why a reviewed shelf?</h2>
-          <p>
-            Every reader needs two independent agent reviews, a verified
-            license record, a source snapshot, and matching checksums. No
-            unverified text is bundled as filler.
-          </p>
+          <span className="eyebrow">{text.library.releaseEyebrow}</span>
+          <h2>{text.library.releaseTitle}</h2>
+          <p>{text.library.releaseBody}</p>
         </div>
-        <span className="review-stamp">license gate active</span>
+        <span className="review-stamp">{text.library.releaseStamp}</span>
       </section>
     </div>
   )

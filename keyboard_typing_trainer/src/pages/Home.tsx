@@ -12,9 +12,11 @@ import { MetricCard } from '../components/MetricCard'
 import { useAppData } from '../context/appData'
 import { COURSES } from '../data/courses'
 import { getDisplayStreak } from '../domain/rewards'
+import { useI18n } from '../i18n'
 
 export default function Home() {
   const { loading, progress, rewards, sessions } = useAppData()
+  const { text } = useI18n()
   const nextCourse =
     COURSES.find((course) => {
       const state = progress.find((entry) => entry.courseId === course.id)
@@ -22,7 +24,7 @@ export default function Home() {
     }) ?? COURSES[COURSES.length - 1]
 
   if (loading || nextCourse === undefined) {
-    return <div className="page-loading">Opening your trail map...</div>
+    return <div className="page-loading">{text.home.loading}</div>
   }
 
   const completedCount = progress.filter((entry) => entry.completed).length
@@ -33,35 +35,32 @@ export default function Home() {
         <div className="hero-copy">
           <span className="eyebrow eyebrow-accent">
             <Sparkles size={16} aria-hidden="true" />
-            Your next small step
+            {text.home.eyebrow}
           </span>
           <h1>
-            Calm hands.
+            {text.home.titleLine1}
             <br />
-            Clear trail.
+            {text.home.titleLine2}
           </h1>
-          <p className="hero-lead">
-            Learn every key without rushing. Key Trail rewards steady,
-            accurate typing and keeps your learning private on this device.
-          </p>
+          <p className="hero-lead">{text.home.lead}</p>
           <div className="button-row hero-actions">
             <Link
               className="button button-primary button-large"
               to={`/practice/course/${nextCourse.id}`}
             >
-              Continue: {nextCourse.shortTitle}
+              {text.home.continuePrefix}: {nextCourse.shortTitle}
               <ArrowRight aria-hidden="true" />
             </Link>
             <Link className="button button-secondary button-large" to="/library">
               <BookOpen aria-hidden="true" />
-              Open library
+              {text.home.openLibrary}
             </Link>
           </div>
         </div>
 
-        <aside className="trail-ticket" aria-label="Next lesson">
+        <aside className="trail-ticket" aria-label={text.home.nextLesson}>
           <div className="ticket-punches" aria-hidden="true" />
-          <span className="eyebrow">Trail stop {nextCourse.order} of 7</span>
+          <span className="eyebrow">{text.home.trailStop(nextCourse.order)}</span>
           <h2>{nextCourse.title}</h2>
           <p>{nextCourse.description}</p>
           <div className="ticket-key-row" aria-hidden="true">
@@ -73,39 +72,43 @@ export default function Home() {
               </span>
             ))}
           </div>
-          <small>Accuracy unlocks confidence. Completion unlocks the trail.</small>
+          <small>{text.home.ticketNote}</small>
         </aside>
       </section>
 
-      <section className="metric-grid" aria-label="Learning summary">
+      <section className="metric-grid" aria-label={text.home.summaryLabel}>
         <MetricCard
           icon={Star}
-          label="Stars collected"
+          label={text.home.starsCollected}
           value={`${rewards.totalStars}`}
-          detail="Speed never takes stars away"
+          detail={text.home.starsDetail}
         />
         <MetricCard
           icon={Flame}
-          label="Practice rhythm"
-          value={`${displayStreak} ${displayStreak === 1 ? 'day' : 'days'}`}
-          detail="A pause is never a failure"
+          label={text.home.practiceRhythm}
+          value={`${displayStreak} ${
+            displayStreak === 1 ? text.home.day : text.home.days
+          }`}
+          detail={text.home.rhythmDetail}
         />
         <MetricCard
           icon={ShieldCheck}
-          label="Saved locally"
-          value={`${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`}
-          detail="No account or tracking"
+          label={text.home.savedLocally}
+          value={`${sessions.length} ${
+            sessions.length === 1 ? text.home.session : text.home.sessions
+          }`}
+          detail={text.home.savedDetail}
         />
       </section>
 
       <section className="section-block">
         <div className="section-heading">
           <div>
-            <span className="eyebrow">Seven gentle stages</span>
-            <h2>Your learning trail</h2>
+            <span className="eyebrow">{text.home.stagesEyebrow}</span>
+            <h2>{text.home.learningTrail}</h2>
           </div>
           <span className="section-note">
-            {completedCount} of {COURSES.length} complete
+            {text.home.completeOf(completedCount, COURSES.length)}
           </span>
         </div>
         <div className="course-list">
@@ -124,7 +127,7 @@ export default function Home() {
           })}
         </div>
         <Link className="text-link" to="/library">
-          See every course and material
+          {text.home.seeEvery}
           <ArrowRight size={17} aria-hidden="true" />
         </Link>
       </section>
@@ -132,11 +135,8 @@ export default function Home() {
       <section className="privacy-strip">
         <ShieldCheck aria-hidden="true" />
         <div>
-          <strong>This trail belongs to you.</strong>
-          <p>
-            Practice texts, results, and settings stay in this browser. There
-            are no ads, accounts, or analytics.
-          </p>
+          <strong>{text.home.privacyTitle}</strong>
+          <p>{text.home.privacyBody}</p>
         </div>
       </section>
     </div>

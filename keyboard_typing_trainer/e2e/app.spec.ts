@@ -1,0 +1,529 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const typingInput = (page: Page) =>
+  page.locator('textarea.typing-input-capture')
+
+test('completes the guided home-row practice and keeps the result', async ({
+  page,
+}) => {
+  const consoleErrors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      consoleErrors.push(message.text())
+    }
+  })
+
+  await page.goto('/')
+  await expect(
+    page.getByRole('heading', { name: 'Calm hands. Clear trail.' }),
+  ).toBeVisible()
+
+  await page.getByRole('link', { name: 'Library', exact: true }).click()
+  await expect(page.getByText('13 licensed excerpts')).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: /Practice Find Your Home Row/ }),
+  ).toBeVisible()
+
+  await page.getByRole('link', { name: /Practice Find Your Home Row/ }).click()
+  const capture = typingInput(page)
+  await expect(capture).toBeFocused()
+  await page.keyboard.type('x')
+  await expect(page.getByText('Try a again', { exact: true })).toBeVisible()
+
+  const target = await page.locator('.source-text').textContent()
+  expect(target).toBeTruthy()
+  await page.keyboard.type((target ?? '').replace(/\u00a0/g, ' '))
+
+  await expect(page).toHaveURL(/\/result\//)
+  await expect(page.getByRole('heading', { name: 'Steady work!' })).toBeVisible()
+  await expect(page.getByText('Practice saved on this device')).toBeVisible()
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Steady work!' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Progress' }).click()
+  await expect(page.getByRole('heading', { name: 'Practice history' })).toBeVisible()
+  await expect(
+    page.locator('.history-list').getByRole('heading', {
+      name: 'Find Your Home Row',
+    }),
+  ).toBeVisible()
+  expect(consoleErrors).toEqual([])
+})
+
+test('persists accessibility and speech settings locally', async ({ page }) => {
+  await page.goto('/settings')
+  const speech = page.getByRole('checkbox', {
+    name: /Enable speech buttons/,
+  })
+  const reducedMotion = page.getByRole('checkbox', {
+    name: /Reduce motion/,
+  })
+
+  await speech.check()
+  await reducedMotion.check()
+  await page.reload()
+
+  await expect(speech).toBeChecked()
+  await expect(reducedMotion).toBeChecked()
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+})
+
+test('retries a completed result after a temporary storage failure', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const originalPut = IDBObjectStore.prototype.put
+    let failSessionWrite = true
+    IDBObjectStore.prototype.put = function (
+      value: unknown,
+      key?: IDBValidKey,
+    ) {
+      if (failSessionWrite && this.name === 'sessions') {
+        failSessionWrite = false
+        throw new DOMException(
+          'Temporary storage failure.',
+          'QuotaExceededError',
+        )
+      }
+      return originalPut.call(this, value, key)
+    }
+  })
+  await page.goto('/practice/course/home-row')
+  const target = await page.locator('.source-text').textContent()
+  await page.keyboard.type(target ?? '')
+
+  await expect(
+    page.getByRole('button', { name: 'Retry saving' }),
+  ).toBeVisible()
+  await expect(typingInput(page)).toHaveAttribute(
+    'aria-label',
+    'Typing input. Practice complete.',
+  )
+  await page.getByRole('button', { name: 'Retry saving' }).click()
+
+  await expect(page).toHaveURL(/\/result\//)
+  await expect(page.getByRole('heading', { name: 'Steady work!' })).toBeVisible()
+})
+
+test('does not redirect back to a result after leaving during save', async ({
+  page,
+}) => {
+  await page.goto('/practice/course/home-row')
+  await expect(typingInput(page)).toBeFocused()
+  await page.evaluate(async () => {
+    const state = window as unknown as {
+      keyTrailReleaseBlocker: boolean
+      keyTrailBlockerDatabase: IDBDatabase
+    }
+    const request = indexedDB.open('keyboard-typing-trainer')
+    const database = await new Promise<IDBDatabase>((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const transaction = database.transaction(
+      ['sessions', 'progress', 'rewards'],
+      'readwrite',
+    )
+    const store = transaction.objectStore('sessions')
+    state.keyTrailReleaseBlocker = false
+    state.keyTrailBlockerDatabase = database
+    const keepAlive = () => {
+      const keepAliveRequest = store.get('__save-blocker__')
+      keepAliveRequest.onsuccess = () => {
+        if (!state.keyTrailReleaseBlocker) {
+          keepAlive()
+        }
+      }
+    }
+    keepAlive()
+    transaction.oncomplete = () => database.close()
+  })
+
+  const target = await page.locator('.source-text').textContent()
+  await page.keyboard.type(target ?? '')
+  await expect(typingInput(page)).toHaveAttribute(
+    'aria-label',
+    'Typing input. Practice complete.',
+  )
+  await page.getByRole('link', { name: 'Leave trail' }).click()
+  await expect(page).toHaveURL('/library')
+  await page.evaluate(() => {
+    const state = window as unknown as {
+      keyTrailReleaseBlocker: boolean
+    }
+    state.keyTrailReleaseBlocker = true
+  })
+
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async () => {
+          const database = await import('../src/storage/database')
+          return (await database.getSessions()).length
+        }),
+      { timeout: 5_000 },
+    )
+    .toBe(1)
+  await page.waitForTimeout(100)
+  await expect(page).toHaveURL('/library')
+})
+
+test('imports and practices a normalized text file', async ({ page }) => {
+  await page.goto('/library')
+  const input = page.locator('input[type="file"]').first()
+  await input.setInputFiles({
+    name: 'my-trail.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('A calm trail uses “clear” words — one step at a time.'),
+  })
+
+  await expect(page.getByText('1 ready to add')).toBeVisible()
+  await expect(
+    page.getByText('3 punctuation replacements and 0 non-ASCII characters cleaned.'),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  const material = page.locator('.material-row').filter({
+    has: page.getByRole('heading', { name: 'my-trail' }),
+  })
+  await expect(material).toBeVisible()
+  await expect(page.getByText('Added 1 material to My Materials.')).toBeVisible()
+
+  await material.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(typingInput(page)).toHaveAttribute(
+    'aria-label',
+    'Typing input. Next character: A',
+  )
+  await page.keyboard.type('A')
+  await expect(page.locator('.source-done')).toHaveCount(1)
+  await expect(typingInput(page)).toHaveAttribute(
+    'aria-label',
+    'Typing input. Next character: space',
+  )
+})
+
+test('loads a built-in text into the practice state before typing', async ({
+  page,
+}) => {
+  await page.goto('/library')
+  const reader = page.locator('.reader-card').filter({
+    has: page.getByRole('heading', { name: 'I Enjoy Doing' }),
+  })
+  await reader.getByRole('link', { name: 'Practice excerpt' }).click()
+
+  await expect(typingInput(page)).toHaveAttribute(
+    'aria-label',
+    'Typing input. Next character: I',
+  )
+  await page.keyboard.type('I')
+  await expect(page.locator('.source-done')).toHaveCount(1)
+  await expect(typingInput(page)).toHaveAttribute(
+    'aria-label',
+    'Typing input. Next character: space',
+  )
+})
+
+test('keeps the current character visible in a narrow long-text view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 640, height: 600 })
+  await page.goto('/library')
+  const reader = page.locator('.reader-card').filter({
+    has: page.getByRole('heading', {
+      name: 'A Tiny Seed: The Story of Wangari Maathai',
+    }),
+  })
+  await reader.getByRole('link', { name: 'Practice excerpt' }).click()
+
+  const source = page.locator('.source-text')
+  const target = (await source.textContent()) ?? ''
+  const initialOverflow = await source.evaluate(
+    (element) => element.scrollWidth - element.clientWidth,
+  )
+  expect(initialOverflow).toBeLessThanOrEqual(1)
+
+  await page.keyboard.type(target.slice(0, 220))
+  const currentIsVisible = await page.locator('.source-current').evaluate(
+    (element) => {
+      const current = element.getBoundingClientRect()
+      const container = element.parentElement?.getBoundingClientRect()
+      return (
+        container !== undefined &&
+        current.top >= container.top &&
+        current.bottom <= container.bottom
+      )
+    },
+  )
+  expect(currentIsVisible).toBe(true)
+})
+
+test('reads the complete current word instead of its suffix', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.speechSynthesis, 'getVoices', {
+      configurable: true,
+      value: () => [],
+    })
+    Object.defineProperty(window.speechSynthesis, 'cancel', {
+      configurable: true,
+      value: () => undefined,
+    })
+    Object.defineProperty(window.speechSynthesis, 'speak', {
+      configurable: true,
+      value: (utterance: SpeechSynthesisUtterance) => {
+        sessionStorage.setItem('key-trail-test-speech', utterance.text)
+        window.setTimeout(
+          () => utterance.onend?.({} as SpeechSynthesisEvent),
+          0,
+        )
+      },
+    })
+  })
+  await page.goto('/settings')
+  await page
+    .getByRole('checkbox', { name: /Enable speech buttons/ })
+    .check()
+  await page.goto('/practice/course/home-row')
+  await expect(typingInput(page)).toBeFocused()
+  await page.keyboard.type('a')
+  await page.getByRole('button', { name: 'Read word' }).click()
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        sessionStorage.getItem('key-trail-test-speech'),
+      ),
+    )
+    .toBe('asdf')
+})
+
+test('restores typing focus after guide and pause controls', async ({ page }) => {
+  await page.goto('/practice/course/home-row')
+  const capture = typingInput(page)
+  await expect(capture).toBeFocused()
+
+  await page.getByRole('button', { name: 'Hide guide' }).click()
+  await expect(capture).toBeFocused()
+  await page.keyboard.type('a')
+
+  await page.getByRole('button', { name: 'Pause', exact: true }).click()
+  await expect(
+    page.getByRole('dialog', { name: 'Rest your hands' }),
+  ).toBeVisible()
+  const continueButton = page.getByRole('button', {
+    name: 'Continue practice',
+  })
+  await expect(continueButton).toBeFocused()
+  await continueButton.click()
+  await expect(capture).toBeFocused()
+
+  page.once('dialog', (dialog) => void dialog.dismiss())
+  await page.getByRole('button', { name: 'Restart' }).click()
+  await expect(capture).toBeFocused()
+  await page.keyboard.type('s')
+  await expect(page.locator('.source-done')).toHaveCount(2)
+})
+
+test('ignores control, paste, repeated, and composition input', async ({
+  page,
+}) => {
+  await page.goto('/practice/course/home-row')
+  const capture = typingInput(page)
+  const errorCount = page
+    .locator('.practice-live-stats span')
+    .filter({ hasText: 'errors' })
+    .locator('strong')
+  await expect(capture).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.source-done')).toHaveCount(0)
+  await expect(errorCount).toHaveText('0')
+
+  const blockedTransfers = await capture.evaluate((element) => {
+    const paste = new Event('paste', {
+      bubbles: true,
+      cancelable: true,
+    })
+    const drop = new Event('drop', {
+      bubbles: true,
+      cancelable: true,
+    })
+    element.dispatchEvent(paste)
+    element.dispatchEvent(drop)
+    return {
+      paste: paste.defaultPrevented,
+      drop: drop.defaultPrevented,
+    }
+  })
+  expect(blockedTransfers).toEqual({ paste: true, drop: true })
+  await expect(page.locator('.source-done')).toHaveCount(0)
+  await expect(errorCount).toHaveText('0')
+
+  await capture.dispatchEvent('compositionstart', { data: 'a' })
+  await capture.evaluate((element) => {
+    const input = element as HTMLTextAreaElement
+    input.value = 'a'
+    input.dispatchEvent(
+      new InputEvent('input', {
+        bubbles: true,
+        data: 'a',
+        inputType: 'insertCompositionText',
+        isComposing: true,
+      }),
+    )
+  })
+  await capture.dispatchEvent('compositionend', { data: 'a' })
+  await expect(page.locator('.source-done')).toHaveCount(0)
+  await expect(errorCount).toHaveText('0')
+
+  await page.waitForTimeout(10)
+  await page.keyboard.down('a')
+  await page.keyboard.down('a')
+  await page.keyboard.up('a')
+  await expect(page.locator('.source-done')).toHaveCount(1)
+  await expect(errorCount).toHaveText('0')
+})
+
+test('blocks direct navigation to a locked course', async ({ page }) => {
+  await page.goto('/practice/course/top-row')
+
+  await expect(
+    page.getByRole('heading', { name: 'This trail is still locked' }),
+  ).toBeVisible()
+  await expect(typingInput(page)).toHaveCount(0)
+})
+
+test('enforces session idempotency and course order in storage', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const result = await page.evaluate(async () => {
+    const database = await import('../src/storage/database')
+    const session = {
+      id: 'idempotent-session',
+      title: 'Find Your Home Row',
+      courseId: 'home-row',
+      completedAt: '2026-07-17T10:00:00.000Z',
+      correctCharacters: 10,
+      validAttempts: 10,
+      errors: 0,
+      activeDurationMs: 60_000,
+      wpm: 2,
+      cpm: 10,
+      accuracy: 1,
+      stars: 3 as const,
+      perKey: { a: { attempts: 10, errors: 0 } },
+      errorPairs: {},
+    }
+    await database.saveCompletedSession(session)
+    await database.saveCompletedSession(session)
+
+    let lockedError = ''
+    try {
+      await database.saveCompletedSession({
+        ...session,
+        id: 'locked-session',
+        title: 'Explore the Bottom Row',
+        courseId: 'bottom-row',
+      })
+    } catch (reason) {
+      lockedError =
+        reason instanceof Error ? reason.message : String(reason)
+    }
+
+    return {
+      sessions: await database.getSessions(),
+      rewards: await database.getRewards(),
+      progress: await database.getCourseProgress(),
+      lockedError,
+      lockedSession: await database.getSession('locked-session'),
+    }
+  })
+
+  expect(result.sessions).toHaveLength(1)
+  expect(result.rewards.totalStars).toBe(3)
+  expect(result.lockedError).toBe(
+    'Complete the previous course before this one.',
+  )
+  expect(result.lockedSession).toBeUndefined()
+  expect(
+    result.progress.find((entry) => entry.courseId === 'home-row')?.completed,
+  ).toBe(true)
+  expect(
+    result.progress.find((entry) => entry.courseId === 'top-row')?.unlocked,
+  ).toBe(true)
+  expect(
+    result.progress.find((entry) => entry.courseId === 'bottom-row')?.unlocked,
+  ).toBe(false)
+})
+
+test('keeps local courses available when the built-in manifest fails', async ({
+  page,
+}) => {
+  await page.route('**/materials/manifest.json', (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: '{"error":"offline"}',
+    }),
+  )
+  await page.goto('/library')
+
+  await expect(page.getByText('0 licensed excerpts')).toBeVisible()
+  await expect(
+    page.getByRole('link', { name: /Practice Find Your Home Row/ }),
+  ).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'My Materials' })).toBeVisible()
+})
+
+test('marks an interrupted practice without changing rewards', async ({ page }) => {
+  await page.goto('/practice/course/home-row')
+  await expect(typingInput(page)).toBeFocused()
+  await page.keyboard.type('a')
+  await expect(page.locator('.source-done')).toHaveCount(1)
+  await page.goto('/library')
+  await page.goto('/practice/course/home-row')
+
+  await expect(
+    page.getByText(
+      'Your previous practice was left unfinished. No score or streak was changed.',
+    ),
+  ).toBeVisible()
+})
+
+test('clears local data while another Key Trail tab is open', async ({
+  context,
+  page,
+}) => {
+  const libraryPage = await context.newPage()
+  await libraryPage.goto('/library')
+  await libraryPage.locator('input[type="file"]').first().setInputFiles({
+    name: 'two-tab-trail.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('steady hands'),
+  })
+  await libraryPage.getByRole('button', { name: 'Add to library' }).click()
+  await expect(
+    libraryPage.getByRole('heading', { name: 'two-tab-trail' }),
+  ).toBeVisible()
+  await libraryPage
+    .locator('.material-row')
+    .filter({
+      has: libraryPage.getByRole('heading', { name: 'two-tab-trail' }),
+    })
+    .getByRole('link', { name: 'Practice', exact: true })
+    .click()
+  await expect(libraryPage).toHaveURL(/\/practice\/material\//)
+
+  await page.goto('/settings')
+  page.on('dialog', (dialog) => dialog.accept())
+  await page.getByRole('button', { name: 'Clear everything' }).click()
+  await expect(
+    page.getByText('All local Key Trail data was cleared.'),
+  ).toBeVisible()
+
+  await expect(libraryPage).toHaveURL('/library')
+  await expect(
+    libraryPage.getByRole('heading', { name: 'two-tab-trail' }),
+  ).toHaveCount(0)
+  await expect(libraryPage.getByText('13 licensed excerpts')).toBeVisible()
+})

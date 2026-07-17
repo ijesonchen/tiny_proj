@@ -221,6 +221,24 @@ npm run build
 
 `npm run build` 会先执行素材门禁，许可证、审核状态、ASCII、词数或 SHA-256 不匹配都会阻止构建。
 
+## 确认运行版本
+
+页面底部会显示当前运行包的版本和 revision，例如 `v0.1.0 · rev 1fb8315 · commit 2026-07-17 16:32`。鼠标悬停可看到完整 commit、提交时间和构建时间。
+
+在普通 git 工作区中，Vite 会从 `.git` 读取这些信息。通过 `git archive` 导出的源码包没有 `.git` 目录，因此项目使用 `export-subst` 在 archive 时写入 commit OID 和提交时间。推荐从明确 ref 导出：
+
+```bash
+git archive --format=zip -o key-trail.zip origin/master keyboard_typing_trainer
+```
+
+导出后可直接检查源码包是否包含预期 revision：
+
+```bash
+unzip -p key-trail.zip keyboard_typing_trainer/src/buildArchiveInfo.ts
+```
+
+如果 footer 显示的是新 revision，但浏览器仍看到旧界面，优先清理 PWA Service Worker 和 Cache Storage，或换无痕窗口重新打开。
+
 ## 浏览器支持
 
 - Chrome/Edge：完整 MVP，包括 File System Access API 目录递归和 PWA 安装。

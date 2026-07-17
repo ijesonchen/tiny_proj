@@ -7,6 +7,11 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import {
+  BUILD_INFO,
+  formatBuildTimestamp,
+  getRevisionLabel,
+} from '../buildInfo'
 import { useI18n } from '../i18n'
 
 const NAV_ITEMS = [
@@ -75,6 +80,22 @@ export function AppShell() {
         <span>{text.app.footerLocal}</span>
         <span aria-hidden="true">·</span>
         <span>{text.app.footerPrivacy}</span>
+        <span aria-hidden="true">·</span>
+        <span
+          className="build-info"
+          title={text.app.footerBuildTitle(
+            BUILD_INFO.commit,
+            formatBuildTimestamp(BUILD_INFO.commitTime),
+            formatBuildTimestamp(BUILD_INFO.buildTime),
+            BUILD_INFO.archiveSubject,
+          )}
+        >
+          {text.app.footerBuildLabel(
+            BUILD_INFO.version,
+            getRevisionLabel(),
+            formatBuildTimestamp(BUILD_INFO.commitTime),
+          )}
+        </span>
       </footer>
     </div>
   )

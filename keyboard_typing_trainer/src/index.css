@@ -225,6 +225,11 @@ kbd {
   letter-spacing: 0.03em;
 }
 
+.build-info {
+  font-family: "Courier New", monospace;
+  font-weight: 700;
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;

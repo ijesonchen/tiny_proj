@@ -15,6 +15,25 @@ const EN = {
     },
     footerLocal: 'Local-first learning',
     footerPrivacy: 'No account. No ads. No tracking.',
+    footerBuildLabel: (
+      version: string,
+      revision: string,
+      commitTime: string,
+    ): string => `v${version} · rev ${revision} · commit ${commitTime}`,
+    footerBuildTitle: (
+      commit: string,
+      commitTime: string,
+      buildTime: string,
+      archiveSubject: string,
+    ): string =>
+      [
+        `Commit: ${commit || 'unknown'}`,
+        `Commit time: ${commitTime || 'unknown'}`,
+        `Build time: ${buildTime || 'unknown'}`,
+        archiveSubject ? `Archive subject: ${archiveSubject}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
     notFoundTitle: 'That trail is not on the map',
     notFoundBody: 'Use the navigation above to find your way back.',
   },
@@ -314,6 +333,25 @@ const ZH: Translation = {
     },
     footerLocal: '本地优先学习',
     footerPrivacy: '无账号、无广告、无追踪。',
+    footerBuildLabel: (
+      version: string,
+      revision: string,
+      commitTime: string,
+    ): string => `v${version} · rev ${revision} · 提交 ${commitTime}`,
+    footerBuildTitle: (
+      commit: string,
+      commitTime: string,
+      buildTime: string,
+      archiveSubject: string,
+    ): string =>
+      [
+        `提交: ${commit || 'unknown'}`,
+        `提交时间: ${commitTime || 'unknown'}`,
+        `构建时间: ${buildTime || 'unknown'}`,
+        archiveSubject ? `Archive subject: ${archiveSubject}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n'),
     notFoundTitle: '地图上没有这条路线',
     notFoundBody: '请使用上方导航返回。',
   },

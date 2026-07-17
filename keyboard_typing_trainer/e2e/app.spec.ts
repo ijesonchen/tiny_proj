@@ -3,6 +3,13 @@ import { expect, test, type Page } from '@playwright/test'
 const typingInput = (page: Page) =>
   page.locator('textarea.typing-input-capture')
 
+test('shows runtime build and revision information', async ({ page }) => {
+  await page.goto('/')
+  await expect(
+    page.getByText(/v\d+\.\d+\.\d+ · rev [0-9a-f]{7} · commit \d{4}-\d{2}-\d{2}/),
+  ).toBeVisible()
+})
+
 test('completes the guided home-row practice and keeps the result', async ({
   page,
 }) => {

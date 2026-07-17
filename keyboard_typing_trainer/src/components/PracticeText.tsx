@@ -11,8 +11,6 @@ export function PracticeText({
   cursor,
   currentError,
 }: PracticeTextProps) {
-  const typed = target.slice(0, cursor)
-  const visibleTyped = typed.slice(-56)
   const currentCharacterRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
@@ -23,7 +21,10 @@ export function PracticeText({
   }, [cursor])
 
   return (
-    <section className="practice-copy" aria-label="Text to type">
+    <section
+      className={`practice-copy${currentError ? ' practice-copy-error' : ''}`}
+      aria-label="Text to type"
+    >
       <div className="source-text" aria-live="off">
         {Array.from(target).map((character, index) => {
           const state =
@@ -45,20 +46,12 @@ export function PracticeText({
         })}
       </div>
 
-      <div
-        className={`typing-line${currentError ? ' typing-line-error' : ''}`}
-      >
-        <span className="typed-preview">
-          {visibleTyped || 'Start typing here'}
+      {currentError && (
+        <span className="error-chip">
+          Try <strong>{target[cursor] === ' ' ? 'space' : target[cursor]}</strong>{' '}
+          again
         </span>
-        <span className="typing-caret" aria-hidden="true" />
-        {currentError && (
-          <span className="error-chip">
-            Try <strong>{target[cursor] === ' ' ? 'space' : target[cursor]}</strong>{' '}
-            again
-          </span>
-        )}
-      </div>
+      )}
     </section>
   )
 }

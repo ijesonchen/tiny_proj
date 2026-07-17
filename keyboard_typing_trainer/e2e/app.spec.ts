@@ -34,6 +34,8 @@ test('completes the guided home-row practice and keeps the result', async ({
   await page.getByRole('link', { name: /Practice Find Your Home Row/ }).click()
   const capture = typingInput(page)
   await expect(capture).toBeFocused()
+  await expect(page.locator('.typing-line')).toHaveCount(0)
+  await expect(page.locator('.source-current')).toBeVisible()
   await page.keyboard.type('x')
   await expect(page.getByText('Try a again', { exact: true })).toBeVisible()
 

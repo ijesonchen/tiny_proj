@@ -1129,7 +1129,7 @@ kbd {
   outline-offset: 4px;
 }
 
-.practice-page:not(.typing-focused) .typing-caret {
+.practice-page:not(.typing-focused) .source-current::after {
   opacity: 0;
   animation: none;
 }
@@ -1145,7 +1145,7 @@ kbd {
 }
 
 .source-text {
-  max-height: 184px;
+  max-height: 248px;
   overflow: auto;
   color: var(--ink);
   font-family: "Courier New", ui-monospace, monospace;
@@ -1153,9 +1153,11 @@ kbd {
   font-weight: 700;
   line-height: 1.65;
   letter-spacing: 0.025em;
+  white-space: pre-wrap;
 }
 
 .source-text span {
+  position: relative;
   border-radius: 3px;
 }
 
@@ -1170,45 +1172,31 @@ kbd {
   box-shadow: 0 3px 0 var(--yellow-dark);
 }
 
+.source-current::after {
+  position: absolute;
+  right: -4px;
+  bottom: 0.08em;
+  width: 3px;
+  height: 1.2em;
+  border-radius: 999px;
+  background: var(--ink);
+  content: "";
+  animation: caret-blink 1s steps(1) infinite;
+}
+
 .source-upcoming {
   color: rgb(23 50 77 / 42%);
 }
 
-.typing-line {
-  display: flex;
-  min-height: 46px;
-  align-items: center;
-  gap: 5px;
-  margin-top: 26px;
-  padding-bottom: 7px;
-  overflow: hidden;
-  border-bottom: 3px solid var(--ink);
-  font-family: "Courier New", ui-monospace, monospace;
-  font-size: 1.05rem;
-  white-space: nowrap;
-}
-
-.typing-line-error {
-  border-bottom-color: var(--coral);
-}
-
-.typed-preview {
-  max-width: 75%;
-  overflow: hidden;
-  color: var(--ink-soft);
-  text-overflow: ellipsis;
-}
-
-.typing-caret {
-  width: 3px;
-  height: 27px;
-  flex: 0 0 auto;
-  background: var(--ink);
-  animation: caret-blink 1s steps(1) infinite;
+.practice-copy-error {
+  border-color: rgb(214 90 74 / 56%);
 }
 
 .error-chip {
-  margin-left: auto;
+  position: absolute;
+  right: clamp(18px, 4vw, 42px);
+  bottom: 20px;
+  z-index: 1;
   padding: 6px 9px;
   border-radius: 7px;
   color: #8c2b20;
@@ -1986,11 +1974,8 @@ kbd {
   }
 
   .source-text {
+    max-height: 220px;
     font-size: 1.24rem;
-  }
-
-  .typed-preview {
-    max-width: 60%;
   }
 
   .result-hero {

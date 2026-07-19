@@ -27,6 +27,50 @@ interface ManifestEntry {
   reviewStatus: string
   relativePath: string
   sourceSnapshotPath: string
+  learningSupport: {
+    language: 'zh-CN'
+    relativePath: string
+    sha256: string
+    vocabularyBaselineId: string
+    licenseName: string
+    licenseUrl: string
+    attribution: string
+    generatedBy: 'offline-agent'
+    generatedAt: string
+    reviewedBy: string[]
+    reviewStatus: string
+  }
+}
+
+interface LearningSupportFile {
+  schemaVersion: number
+  materialId: string
+  sourcePracticeSha256: string
+  sourceLanguage: string
+  supportLanguage: string
+  vocabularyBaselineId: string
+  generation: {
+    method: string
+    generatedAt: string
+  }
+  segments: Array<{
+    id: string
+    en: string
+    zh: string
+    vocabulary: Array<{
+      term: string
+      lemma: string
+      partOfSpeech: string
+      meaningZh: string
+      selectionReason: string
+    }>
+  }>
+}
+
+interface VocabularyBaseline {
+  id: string
+  sourceUrl: string
+  words: string[]
 }
 
 const ACCEPTED_LICENSES = new Map([
@@ -66,6 +110,25 @@ async function listTextFiles(directory: string, prefix = ''): Promise<string[]> 
   return files
 }
 
+async function listJsonFiles(directory: string, prefix = ''): Promise<string[]> {
+  const files: string[] = []
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name
+    if (entry.isDirectory()) {
+      files.push(
+        ...(await listJsonFiles(path.join(directory, entry.name), relativePath)),
+      )
+    } else if (entry.name.endsWith('.json')) {
+      files.push(relativePath)
+    }
+  }
+  return files
+}
+
+function normalizeWhitespace(content: string): string {
+  return content.replace(/\s+/g, ' ').trim()
+}
+
 async function validate() {
   const root = process.cwd()
   const materialsRoot = path.join(root, 'public/materials')
@@ -77,11 +140,35 @@ async function validate() {
     path.join(materialsRoot, 'source/LICENSE_EVIDENCE.md'),
     'utf8',
   )
+  const vocabularyBaseline = JSON.parse(
+    await readFile(
+      path.join(
+        materialsRoot,
+        'source/vocabulary/cn-primary-grade-6-approx-v1.json',
+      ),
+      'utf8',
+    ),
+  ) as VocabularyBaseline
+  const knownVocabulary = new Set(
+    vocabularyBaseline.words.map((word) => word.toLocaleLowerCase('en-US')),
+  )
   const ids = new Set<string>()
   const practicePaths = new Set<string>()
   const sourcePaths = new Set<string>()
+  const supportPaths = new Set<string>()
   const storyIds = new Set<string>()
   const errors: string[] = []
+
+  if (
+    vocabularyBaseline.id !== 'cn-primary-grade-6-approx-v1' ||
+    !vocabularyBaseline.sourceUrl.startsWith('http') ||
+    knownVocabulary.size < 500 ||
+    knownVocabulary.size !== vocabularyBaseline.words.length ||
+    !knownVocabulary.has('baby') ||
+    !knownVocabulary.has('cut')
+  ) {
+    errors.push('vocabulary baseline metadata or word list is invalid')
+  }
 
   for (const entry of manifest) {
     const prefix = `${entry.id}:`
@@ -97,6 +184,10 @@ async function validate() {
       errors.push(`${prefix} duplicate source path`)
     }
     sourcePaths.add(entry.sourceSnapshotPath)
+    if (supportPaths.has(entry.learningSupport.relativePath)) {
+      errors.push(`${prefix} duplicate learning support path`)
+    }
+    supportPaths.add(entry.learningSupport.relativePath)
 
     if (!entry.title || !entry.sourceUrl || !entry.licenseUrl) {
       errors.push(`${prefix} missing title, source, or license URL`)
@@ -176,6 +267,25 @@ async function validate() {
       errors.push(`${prefix} content review is incomplete`)
     }
     if (
+      entry.learningSupport.language !== 'zh-CN' ||
+      entry.learningSupport.vocabularyBaselineId !== vocabularyBaseline.id ||
+      entry.learningSupport.licenseName !== entry.licenseName ||
+      entry.learningSupport.licenseUrl !== entry.licenseUrl ||
+      entry.learningSupport.generatedBy !== 'offline-agent' ||
+      entry.learningSupport.reviewStatus !== 'approved' ||
+      entry.learningSupport.reviewedBy.length < 2 ||
+      new Set(entry.learningSupport.reviewedBy).size < 2 ||
+      !entry.learningSupport.attribution
+    ) {
+      errors.push(`${prefix} learning support metadata is incomplete`)
+    }
+    if (
+      !entry.learningSupport.relativePath.startsWith('support/zh-CN/') ||
+      !entry.learningSupport.relativePath.endsWith('.json')
+    ) {
+      errors.push(`${prefix} learning support path is invalid`)
+    }
+    if (
       entry.relativePath === entry.sourceSnapshotPath ||
       !entry.sourceSnapshotPath.startsWith('source/')
     ) {
@@ -194,9 +304,14 @@ async function validate() {
     )
 
     try {
-      const [practiceBuffer, sourceBuffer] = await Promise.all([
+      const supportPath = path.join(
+        materialsRoot,
+        entry.learningSupport.relativePath,
+      )
+      const [practiceBuffer, sourceBuffer, supportBuffer] = await Promise.all([
         readFile(practicePath),
         readFile(sourcePath),
+        readFile(supportPath),
       ])
       const practiceText = practiceBuffer.toString('utf8')
 
@@ -228,6 +343,63 @@ async function validate() {
       if (practiceText.trim().length === 0) {
         errors.push(`${prefix} practice text is empty`)
       }
+      if (sha256(supportBuffer) !== entry.learningSupport.sha256) {
+        errors.push(`${prefix} learning support SHA-256 mismatch`)
+      }
+      const support = JSON.parse(
+        supportBuffer.toString('utf8'),
+      ) as LearningSupportFile
+      if (
+        support.schemaVersion !== 1 ||
+        support.materialId !== entry.id ||
+        support.sourcePracticeSha256 !== entry.practiceSha256 ||
+        support.sourceLanguage !== 'en' ||
+        support.supportLanguage !== 'zh-CN' ||
+        support.vocabularyBaselineId !== vocabularyBaseline.id ||
+        support.generation.method !== 'offline-agent'
+      ) {
+        errors.push(`${prefix} learning support identity does not match`)
+      }
+      if (
+        normalizeWhitespace(
+          support.segments.map((segment) => segment.en).join(' '),
+        ) !== normalizeWhitespace(practiceText)
+      ) {
+        errors.push(`${prefix} learning support does not reconstruct practice text`)
+      }
+      const segmentIds = new Set<string>()
+      for (const segment of support.segments) {
+        if (
+          !segment.id ||
+          segmentIds.has(segment.id) ||
+          !segment.en.trim() ||
+          !segment.zh.trim() ||
+          !/[\u3400-\u9fff]/u.test(segment.zh) ||
+          /<[^>]+>/.test(segment.zh)
+        ) {
+          errors.push(`${prefix} invalid learning segment ${segment.id}`)
+        }
+        segmentIds.add(segment.id)
+        for (const vocabulary of segment.vocabulary) {
+          if (
+            !vocabulary.term ||
+            !vocabulary.lemma ||
+            !vocabulary.partOfSpeech ||
+            !vocabulary.meaningZh ||
+            vocabulary.selectionReason !== 'outside-baseline' ||
+            !segment.en
+              .toLocaleLowerCase('en-US')
+              .includes(vocabulary.term.toLocaleLowerCase('en-US')) ||
+            knownVocabulary.has(
+              vocabulary.lemma.toLocaleLowerCase('en-US'),
+            )
+          ) {
+            errors.push(
+              `${prefix} invalid outside-baseline word ${vocabulary.term}`,
+            )
+          }
+        }
+      }
     } catch (reason) {
       errors.push(
         `${prefix} could not read content files: ${
@@ -240,12 +412,15 @@ async function validate() {
   if (manifest.length === 0) {
     errors.push('manifest has no approved materials')
   }
-  const [practiceFiles, sourceFiles] = await Promise.all([
+  const [practiceFiles, sourceFiles, supportFiles] = await Promise.all([
     listTextFiles(path.join(materialsRoot, 'children/open-readers')).then(
       (files) => files.map((file) => `children/open-readers/${file}`),
     ),
     listTextFiles(path.join(materialsRoot, 'source/children/open-readers')).then(
       (files) => files.map((file) => `source/children/open-readers/${file}`),
+    ),
+    listJsonFiles(path.join(materialsRoot, 'support/zh-CN')).then(
+      (files) => files.map((file) => `support/zh-CN/${file}`),
     ),
   ])
   for (const file of practiceFiles) {
@@ -258,6 +433,11 @@ async function validate() {
       errors.push(`unregistered source text: ${file}`)
     }
   }
+  for (const file of supportFiles) {
+    if (!supportPaths.has(file)) {
+      errors.push(`unregistered learning support: ${file}`)
+    }
+  }
   for (const file of practicePaths) {
     if (!practiceFiles.includes(file)) {
       errors.push(`manifest references missing practice text: ${file}`)
@@ -266,6 +446,11 @@ async function validate() {
   for (const file of sourcePaths) {
     if (!sourceFiles.includes(file)) {
       errors.push(`manifest references missing source text: ${file}`)
+    }
+  }
+  for (const file of supportPaths) {
+    if (!supportFiles.includes(file)) {
+      errors.push(`manifest references missing learning support: ${file}`)
     }
   }
   for (const difficulty of Object.keys(

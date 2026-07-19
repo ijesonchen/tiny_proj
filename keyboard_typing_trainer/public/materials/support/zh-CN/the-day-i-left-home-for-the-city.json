@@ -1,0 +1,266 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-day-i-left-home",
+  "sourcePracticeSha256": "23023764a10bf1809d13715dfb387de88aeb8d14373eb7c60d4416b692b25ad2",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "I looked outside the bus and realised that I was leaving my village, the place where I had grown up. I was going to the big city.",
+      "zh": "我望向公交车外，意识到自己正在离开从小长大的村庄，前往大城市。",
+      "vocabulary": [
+        {
+          "term": "realised",
+          "lemma": "realise",
+          "partOfSpeech": "verb",
+          "meaningZh": "意识到",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "village",
+          "lemma": "village",
+          "partOfSpeech": "noun",
+          "meaningZh": "村庄",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "en": "The loading was completed and all passengers were seated. Hawkers still pushed their way into the bus to sell their goods to the passengers. Everyone was shouting the names of what was available for sale. The words sounded funny to me.",
+      "zh": "乘客都上完了车，也都坐好了。小贩仍挤进车里向乘客兜售商品。大家大声喊着正在出售的东西名称，那些叫卖声听起来很有趣。",
+      "vocabulary": [
+        {
+          "term": "passengers",
+          "lemma": "passenger",
+          "partOfSpeech": "noun",
+          "meaningZh": "乘客（复数）",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "hawkers",
+          "lemma": "hawker",
+          "partOfSpeech": "noun",
+          "meaningZh": "小贩（复数）",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "goods",
+          "lemma": "goods",
+          "partOfSpeech": "noun",
+          "meaningZh": "商品；货物",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "available",
+          "lemma": "available",
+          "partOfSpeech": "adjective",
+          "meaningZh": "可获得的；有售的",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "en": "A few passengers bought drinks, others bought small snacks and began to chew. Those who did not have any money, like me, just watched.",
+      "zh": "一些乘客买了饮料，另一些买了小吃并开始咀嚼。像我这样没有钱的人，只能看着。",
+      "vocabulary": [
+        {
+          "term": "snacks",
+          "lemma": "snack",
+          "partOfSpeech": "noun",
+          "meaningZh": "小吃；零食（复数）",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "chew",
+          "lemma": "chew",
+          "partOfSpeech": "verb",
+          "meaningZh": "咀嚼",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "en": "These activities were interrupted by the hooting of the bus, a sign that we were ready to leave. The tout yelled at the hawkers to get out.",
+      "zh": "公交车鸣笛打断了这些活动，这表示我们准备出发了。售票员大声让小贩们下车。",
+      "vocabulary": [
+        {
+          "term": "interrupted",
+          "lemma": "interrupt",
+          "partOfSpeech": "verb",
+          "meaningZh": "打断；中断",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "hooting",
+          "lemma": "hoot",
+          "partOfSpeech": "noun",
+          "meaningZh": "鸣笛声",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "tout",
+          "lemma": "tout",
+          "partOfSpeech": "noun",
+          "meaningZh": "招揽乘客的售票员",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "en": "Hawkers pushed each other to make their way out of the bus. Some gave back change to the travellers. Others made last minute attempts to sell more items.",
+      "zh": "小贩们互相推挤着下车。有些人把零钱还给旅客，另一些人则在最后一刻努力多卖几件东西。",
+      "vocabulary": [
+        {
+          "term": "change",
+          "lemma": "change",
+          "partOfSpeech": "noun",
+          "meaningZh": "找回的零钱",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "travellers",
+          "lemma": "traveller",
+          "partOfSpeech": "noun",
+          "meaningZh": "旅客（复数）",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "attempts",
+          "lemma": "attempt",
+          "partOfSpeech": "noun",
+          "meaningZh": "尝试；努力（复数）",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "en": "As the bus left the bus stop, I stared out of the window. I wondered if I would ever go back to my village again.",
+      "zh": "公交车驶离车站时，我凝视着窗外。我不知道自己以后是否还会回到村庄。",
+      "vocabulary": [
+        {
+          "term": "stared",
+          "lemma": "stare",
+          "partOfSpeech": "verb",
+          "meaningZh": "凝视；盯着看",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "wondered",
+          "lemma": "wonder",
+          "partOfSpeech": "verb",
+          "meaningZh": "想知道；感到疑惑",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "en": "As the journey progressed, the inside of the bus got very hot. I closed my eyes hoping to sleep. But my mind drifted back home. Will my mother be safe? Will my rabbits fetch any money? Will my brother remember to water my tree seedlings?",
+      "zh": "随着旅程继续，车里变得非常热。我闭上眼睛想睡觉，思绪却飘回了家。妈妈会平安吗？我的兔子能卖到钱吗？哥哥会记得给树苗浇水吗？",
+      "vocabulary": [
+        {
+          "term": "journey",
+          "lemma": "journey",
+          "partOfSpeech": "noun",
+          "meaningZh": "旅程",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "progressed",
+          "lemma": "progress",
+          "partOfSpeech": "verb",
+          "meaningZh": "继续进行；推进",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "drifted",
+          "lemma": "drift",
+          "partOfSpeech": "verb",
+          "meaningZh": "飘向；不由自主地转到",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "seedlings",
+          "lemma": "seedling",
+          "partOfSpeech": "noun",
+          "meaningZh": "幼苗；树苗（复数）",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "en": "On the way, I memorised the name of the place where my uncle lived in the big city. I was still mumbling it when I fell asleep.",
+      "zh": "路上，我记住了叔叔在大城市居住地点的名字。睡着时，我还在喃喃重复这个名字。",
+      "vocabulary": [
+        {
+          "term": "memorised",
+          "lemma": "memorise",
+          "partOfSpeech": "verb",
+          "meaningZh": "记住；背熟",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "mumbling",
+          "lemma": "mumble",
+          "partOfSpeech": "verb",
+          "meaningZh": "喃喃地说",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "en": "Nine hours later, I woke up with loud banging and calling for passengers going back to my village. I grabbed my small bag and jumped out of the bus.",
+      "zh": "九小时后，巨大的敲击声和招呼返乡乘客的喊声把我吵醒。我抓起小包，跳下公交车。",
+      "vocabulary": [
+        {
+          "term": "banging",
+          "lemma": "bang",
+          "partOfSpeech": "noun",
+          "meaningZh": "砰砰的敲击声",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "grabbed",
+          "lemma": "grab",
+          "partOfSpeech": "verb",
+          "meaningZh": "一把抓住",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s10",
+      "en": "The return bus was filling up quickly. Soon it would make its way back east. The most important thing for me now, was to start looking for my uncle's house.",
+      "zh": "返程公交车很快坐满了，不久就会向东返回。现在对我来说最重要的事情，是开始寻找叔叔的家。",
+      "vocabulary": [
+        {
+          "term": "return",
+          "lemma": "return",
+          "partOfSpeech": "adjective",
+          "meaningZh": "返程的",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "east",
+          "lemma": "east",
+          "partOfSpeech": "adverb",
+          "meaningZh": "向东",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

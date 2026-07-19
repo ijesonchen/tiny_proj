@@ -4,8 +4,12 @@
     "title": "I Enjoy Doing",
     "audience": "children",
     "difficulty": "starter",
-    "authors": ["Ursula Nafula"],
-    "illustrators": ["Wiehan de Jager"],
+    "authors": [
+      "Ursula Nafula"
+    ],
+    "illustrators": [
+      "Wiehan de Jager"
+    ],
     "sourceUrl": "https://africanstorybook.org/reader.php?id=15575&d=0&a=1",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0316_i-enjoy-doing.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L320",
@@ -15,22 +19,52 @@
     "attribution": "\"I Enjoy Doing,\" Ursula Nafula, illustrated by Wiehan de Jager, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "fa78ade4b05dafb9ab78b5191ba4209f979c7ad64ac76221fedcedb9c6e42d76",
     "practiceSha256": "fa78ade4b05dafb9ab78b5191ba4209f979c7ad64ac76221fedcedb9c6e42d76",
-    "adaptationNotes": ["Full English text retained.", "Upstream page markers and metadata removed; line wrapping normalized."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Upstream page markers and metadata removed; line wrapping normalized."
+    ],
     "wordCount": 53,
-    "contentWarnings": ["No notable content concerns."],
+    "contentWarnings": [
+      "No notable content concerns."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/i-enjoy-doing.txt",
-    "sourceSnapshotPath": "source/children/open-readers/i-enjoy-doing.txt"
+    "sourceSnapshotPath": "source/children/open-readers/i-enjoy-doing.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/i-enjoy-doing.json",
+      "sha256": "5b21aaa976a76a55bcbb4eedb140abd13c0f7730c56720603f8f24db1dfa8f10",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"I Enjoy Doing\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-my-trip-to-the-zoo",
     "title": "My Trip to the Zoo",
     "audience": "children",
     "difficulty": "starter",
-    "authors": ["Mmapule Nkuna"],
-    "illustrators": ["Melany Pietersen", "Rob Owen", "Catherine Groenewald"],
+    "authors": [
+      "Mmapule Nkuna"
+    ],
+    "illustrators": [
+      "Melany Pietersen",
+      "Rob Owen",
+      "Catherine Groenewald"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0248_my-trip-to-the-zoo.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0248_my-trip-to-the-zoo.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L252",
@@ -40,22 +74,58 @@
     "attribution": "\"My Trip to the Zoo,\" Mmapule Nkuna, illustrated by Melany Pietersen, Rob Owen, and Catherine Groenewald, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "4397458cf5e17eca00a441bd332b9d192e73200c513c5c2d2d5260ae6b71f2f1",
     "practiceSha256": "b19e68bd617ae55f1852c3a36772be438953dab1d919183efb00de35166371e2",
-    "adaptationNotes": ["Full English text retained.", "Sentence punctuation and common-noun capitalization normalized."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Sentence punctuation and common-noun capitalization normalized."
+    ],
     "wordCount": 50,
-    "contentWarnings": ["No notable content concerns."],
+    "contentWarnings": [
+      "No notable content concerns."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/my-trip-to-the-zoo.txt",
-    "sourceSnapshotPath": "source/children/open-readers/my-trip-to-the-zoo.txt"
+    "sourceSnapshotPath": "source/children/open-readers/my-trip-to-the-zoo.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/my-trip-to-the-zoo.json",
+      "sha256": "37fbee9292924a87e6cf71ffa7762c2425b2df2cd56c77aaab5c9a7c4a378bde",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"My Trip to the Zoo\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-the-rainbow",
     "title": "The Rainbow",
     "audience": "children",
     "difficulty": "starter",
-    "authors": ["Jane Tsharane", "Mmapule Nkuna"],
-    "illustrators": ["Natalie Propa", "Jesse Breytenbach", "Wiehan de Jager", "Marleen Visser", "Maya Marshak", "Benjamin Mitchley", "Magriet Brink", "Michael Nakuwa"],
+    "authors": [
+      "Jane Tsharane",
+      "Mmapule Nkuna"
+    ],
+    "illustrators": [
+      "Natalie Propa",
+      "Jesse Breytenbach",
+      "Wiehan de Jager",
+      "Marleen Visser",
+      "Maya Marshak",
+      "Benjamin Mitchley",
+      "Magriet Brink",
+      "Michael Nakuwa"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0295_the-rainbow.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0295_the-rainbow.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L299",
@@ -65,23 +135,54 @@
     "attribution": "\"The Rainbow,\" Jane Tsharane and Mmapule Nkuna, illustrated by Natalie Propa and collaborators, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "ac60394df78f3695b3c4913b2016c59038e1d1828a16de385f8febbca682cc45",
     "practiceSha256": "463a3ca7bba7f508ac03091bdb1fdb550ff506a214f03b21b2bed9a2e5e15894",
-    "adaptationNotes": ["Full English text retained.", "Sentence punctuation and two article-agreement errors corrected for the practice version."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Sentence punctuation and two article-agreement errors corrected for the practice version."
+    ],
     "wordCount": 61,
-    "contentWarnings": ["No notable content concerns."],
+    "contentWarnings": [
+      "No notable content concerns."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/the-rainbow.txt",
-    "sourceSnapshotPath": "source/children/open-readers/the-rainbow.txt"
+    "sourceSnapshotPath": "source/children/open-readers/the-rainbow.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/the-rainbow.json",
+      "sha256": "3acdac881797f0387d8895bbcced3fc970ef73496e81ca7366d23de82f76a382",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"The Rainbow\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-my-red-ball",
     "title": "My Red Ball",
     "audience": "children",
     "difficulty": "starter",
-    "authors": ["Marion Drew"],
-    "translators": ["Khothatso Ranoosi", "Marion Drew"],
-    "illustrators": ["Marion Drew"],
+    "authors": [
+      "Marion Drew"
+    ],
+    "translators": [
+      "Khothatso Ranoosi",
+      "Marion Drew"
+    ],
+    "illustrators": [
+      "Marion Drew"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0143_my-red-ball.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0143_my-red-ball.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L147",
@@ -91,22 +192,50 @@
     "attribution": "\"My Red Ball,\" Marion Drew, translated by Khothatso Ranoosi and Marion Drew, illustrated by Marion Drew, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "3f1ae9109a841eae916b0be5ed2e86094a54f924626479cbdc601e6c4c2e671c",
     "practiceSha256": "3f1ae9109a841eae916b0be5ed2e86094a54f924626479cbdc601e6c4c2e671c",
-    "adaptationNotes": ["Full English text retained.", "Upstream page markers and metadata removed; line wrapping normalized."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Upstream page markers and metadata removed; line wrapping normalized."
+    ],
     "wordCount": 72,
-    "contentWarnings": ["A ball flies away, causing mild disappointment."],
+    "contentWarnings": [
+      "A ball flies away, causing mild disappointment."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/my-red-ball.txt",
-    "sourceSnapshotPath": "source/children/open-readers/my-red-ball.txt"
+    "sourceSnapshotPath": "source/children/open-readers/my-red-ball.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/my-red-ball.json",
+      "sha256": "882d56dd1925fce3798c0db188a0c7b5ea53f2ef9ad1ef332c47b5dc99f8ae60",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"My Red Ball\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-namukurus-bicycle",
     "title": "Namukuru's Bicycle",
     "audience": "children",
     "difficulty": "starter",
-    "authors": ["Munanga ASP teachers"],
-    "illustrators": ["Wiehan de Jager"],
+    "authors": [
+      "Munanga ASP teachers"
+    ],
+    "illustrators": [
+      "Wiehan de Jager"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0106_namukurus-bicycle.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0106_namukurus-bicycle.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L110",
@@ -116,22 +245,50 @@
     "attribution": "\"Namukuru's Bicycle,\" Munanga ASP teachers, illustrated by Wiehan de Jager, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "0eedeadf5a83e80caffb5d4f855fa97978664865ea6c0366445f4ac071a0d7b4",
     "practiceSha256": "0eedeadf5a83e80caffb5d4f855fa97978664865ea6c0366445f4ac071a0d7b4",
-    "adaptationNotes": ["Full English text retained.", "Upstream page markers and metadata removed; line wrapping normalized."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Upstream page markers and metadata removed; line wrapping normalized."
+    ],
     "wordCount": 86,
-    "contentWarnings": ["A monkey briefly takes a bicycle; everyone is safe."],
+    "contentWarnings": [
+      "A monkey briefly takes a bicycle; everyone is safe."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/namukurus-bicycle.txt",
-    "sourceSnapshotPath": "source/children/open-readers/namukurus-bicycle.txt"
+    "sourceSnapshotPath": "source/children/open-readers/namukurus-bicycle.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/namukurus-bicycle.json",
+      "sha256": "5f2a97dae2da9396cc9df57aa9b421d61ad221fcb4b453c27f05b698b79f7a8d",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"Namukuru's Bicycle\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-colours-of-a-rainbow",
     "title": "Colours of a Rainbow",
     "audience": "children",
     "difficulty": "intermediate",
-    "authors": ["Caren Echesa"],
-    "illustrators": ["Jesse Breytenbach"],
+    "authors": [
+      "Caren Echesa"
+    ],
+    "illustrators": [
+      "Jesse Breytenbach"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0257_colours-of-a-rainbow.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0257_colours-of-a-rainbow.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L261",
@@ -141,22 +298,51 @@
     "attribution": "\"Colours of a Rainbow,\" Caren Echesa, illustrated by Jesse Breytenbach, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "bec1eab4e913c1b920152301117df2d31011d99b8a75d71ccdedc58a6f478418",
     "practiceSha256": "bec1eab4e913c1b920152301117df2d31011d99b8a75d71ccdedc58a6f478418",
-    "adaptationNotes": ["Full English text retained.", "Upstream page markers and metadata removed; line wrapping normalized."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Upstream page markers and metadata removed; line wrapping normalized."
+    ],
     "wordCount": 115,
-    "contentWarnings": ["No notable content concerns."],
+    "contentWarnings": [
+      "No notable content concerns."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/colours-of-a-rainbow.txt",
-    "sourceSnapshotPath": "source/children/open-readers/colours-of-a-rainbow.txt"
+    "sourceSnapshotPath": "source/children/open-readers/colours-of-a-rainbow.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/colours-of-a-rainbow.json",
+      "sha256": "3a3c1f219a18805b8157dbb8adf789169825004f8c21d1fac28d37881fd2e02f",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"Colours of a Rainbow\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-the-big-juicy-mango",
     "title": "The Big Juicy Mango",
     "audience": "children",
     "difficulty": "intermediate",
-    "authors": ["Katelyn Mostert"],
-    "illustrators": ["Catherine Groenewald", "Wiehan de Jager"],
+    "authors": [
+      "Katelyn Mostert"
+    ],
+    "illustrators": [
+      "Catherine Groenewald",
+      "Wiehan de Jager"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0033_the-big-juicy-mango.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0033_the-big-juicy-mango.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L37",
@@ -166,22 +352,50 @@
     "attribution": "\"The Big Juicy Mango,\" Katelyn Mostert, illustrated by Catherine Groenewald and Wiehan de Jager, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "da1b5bef60723a904d628b572351ae045bb501899db0f7cbae41808b564380c5",
     "practiceSha256": "e9b9d4d9e681989c6401783cb8b2e754a3e9efa184a6470afcb68662e29cce24",
-    "adaptationNotes": ["Full English text retained.", "Capitalization, sentence punctuation, and the possessive spelling of \"its\" corrected."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Capitalization, sentence punctuation, and the possessive spelling of \"its\" corrected."
+    ],
     "wordCount": 144,
-    "contentWarnings": ["No notable content concerns."],
+    "contentWarnings": [
+      "No notable content concerns."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/the-big-juicy-mango.txt",
-    "sourceSnapshotPath": "source/children/open-readers/the-big-juicy-mango.txt"
+    "sourceSnapshotPath": "source/children/open-readers/the-big-juicy-mango.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/the-big-juicy-mango.json",
+      "sha256": "bcc19ca7c9f32c9fe29e233d0f2399f3d9b8e10bc70536021a436bcec0bd176f",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"The Big Juicy Mango\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-khalai-talks-to-plants",
     "title": "Khalai Talks to Plants",
     "audience": "children",
     "difficulty": "intermediate",
-    "authors": ["Ursula Nafula"],
-    "illustrators": ["Jesse Pietersen"],
+    "authors": [
+      "Ursula Nafula"
+    ],
+    "illustrators": [
+      "Jesse Pietersen"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0089_khalai-talks-to-plants.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0089_khalai-talks-to-plants.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L93",
@@ -191,22 +405,50 @@
     "attribution": "\"Khalai Talks to Plants,\" Ursula Nafula, illustrated by Jesse Pietersen, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "eb877c5177639e4ff59ea602cc21b2e4ec006e33eda2f5aca547293c3571981d",
     "practiceSha256": "ddf63c8a4136b00a0ecd878e764271604a4d047377d203d41c8c4019139c6128",
-    "adaptationNotes": ["Full English text retained.", "Quotation marks and direct-address punctuation normalized."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Quotation marks and direct-address punctuation normalized."
+    ],
     "wordCount": 163,
-    "contentWarnings": ["Briefly mentions keeping bad people out of a school."],
+    "contentWarnings": [
+      "Briefly mentions keeping bad people out of a school."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/khalai-talks-to-plants.txt",
-    "sourceSnapshotPath": "source/children/open-readers/khalai-talks-to-plants.txt"
+    "sourceSnapshotPath": "source/children/open-readers/khalai-talks-to-plants.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/khalai-talks-to-plants.json",
+      "sha256": "aba6c2e96fa557db9f73fad75e4d0fe5928c0e6ee0da38e7d3150aeff6de6c31",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"Khalai Talks to Plants\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-sunday-at-the-park",
     "title": "Sunday at the Park",
     "audience": "children",
     "difficulty": "intermediate",
-    "authors": ["Neo"],
-    "illustrators": ["Neo"],
+    "authors": [
+      "Neo"
+    ],
+    "illustrators": [
+      "Neo"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0181_sunday-at-the-park.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0181_sunday-at-the-park.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L185",
@@ -216,22 +458,50 @@
     "attribution": "\"Sunday at the Park,\" written and illustrated by Neo, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "5c5ac86f65f8d42946fa92453194ff1583a195f2173f1af8bd8d2432a0545047",
     "practiceSha256": "c4794444f28dffea29b563772083cb5545e9d0d02b10bc0b70933975d0c586a9",
-    "adaptationNotes": ["Full English text retained.", "\"See saw\" corrected to \"seesaw\" and sentence punctuation normalized."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "\"See saw\" corrected to \"seesaw\" and sentence punctuation normalized."
+    ],
     "wordCount": 167,
-    "contentWarnings": ["Mentions sea rocks as a reason for lighthouse warnings."],
+    "contentWarnings": [
+      "Mentions sea rocks as a reason for lighthouse warnings."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/sunday-at-the-park.txt",
-    "sourceSnapshotPath": "source/children/open-readers/sunday-at-the-park.txt"
+    "sourceSnapshotPath": "source/children/open-readers/sunday-at-the-park.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/sunday-at-the-park.json",
+      "sha256": "cca7256352baa59abea12f77ce6e08d739ad38fe5fa5dd48298de128eedb98eb",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"Sunday at the Park\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-a-tiny-seed",
     "title": "A Tiny Seed: The Story of Wangari Maathai",
     "audience": "children",
     "difficulty": "challenge",
-    "authors": ["Nicola Rijsdijk"],
-    "illustrators": ["Maya Marshak"],
+    "authors": [
+      "Nicola Rijsdijk"
+    ],
+    "illustrators": [
+      "Maya Marshak"
+    ],
     "sourceUrl": "https://africanstorybook.org/reader.php?id=9809",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0110_a-tiny-seed-the-story-of-wangari-maathai.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L114",
@@ -241,22 +511,51 @@
     "attribution": "\"A Tiny Seed: The Story of Wangari Maathai,\" Nicola Rijsdijk, illustrated by Maya Marshak, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "f9f4ff5b21ec3141c8450dc9b3520eab9a57666a30041bd3df856940f618a732",
     "practiceSha256": "67b1746d1d2a4ffbc2e5d5ccaf972964734d9e6d19a57f9f7e53672c9850a8ab",
-    "adaptationNotes": ["Excerpted from pages 4-12 of the English edition.", "Line wrapping normalized; punctuation already ASCII."],
+    "adaptationNotes": [
+      "Excerpted from pages 4-12 of the English edition.",
+      "Line wrapping normalized; punctuation already ASCII."
+    ],
     "wordCount": 296,
-    "contentWarnings": ["Mentions poverty, hunger, and Wangari Maathai's death."],
+    "contentWarnings": [
+      "Mentions poverty, hunger, and Wangari Maathai's death."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["license-review-agent", "product-review-agent"],
+    "reviewedBy": [
+      "license-review-agent",
+      "product-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/a-tiny-seed.txt",
-    "sourceSnapshotPath": "source/children/open-readers/a-tiny-seed.txt"
+    "sourceSnapshotPath": "source/children/open-readers/a-tiny-seed.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/a-tiny-seed.json",
+      "sha256": "410db04c0c043a73c949440aebdc38207adb1bb8858b7748ccb54bf8a753e47c",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"A Tiny Seed: The Story of Wangari Maathai\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-day-i-left-home",
     "title": "The Day I Left Home for the City",
     "audience": "children",
     "difficulty": "challenge",
-    "authors": ["Lesley Koyi", "Ursula Nafula"],
-    "illustrators": ["Brian Wambi"],
+    "authors": [
+      "Lesley Koyi",
+      "Ursula Nafula"
+    ],
+    "illustrators": [
+      "Brian Wambi"
+    ],
     "sourceUrl": "https://africanstorybook.org/reader.php?id=15029",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0324_the-day-i-left-home-for-the-city.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L328",
@@ -266,22 +565,50 @@
     "attribution": "\"The Day I Left Home for the City,\" Lesley Koyi and Ursula Nafula, illustrated by Brian Wambi, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "3968b2a2519eac498454bd631e61268dbd7e5e8396b1b10ca1ae260f547a5141",
     "practiceSha256": "23023764a10bf1809d13715dfb387de88aeb8d14373eb7c60d4416b692b25ad2",
-    "adaptationNotes": ["Excerpted from pages 6-16 of the English edition.", "Line wrapping normalized; punctuation already ASCII."],
+    "adaptationNotes": [
+      "Excerpted from pages 6-16 of the English edition.",
+      "Line wrapping normalized; punctuation already ASCII."
+    ],
     "wordCount": 303,
-    "contentWarnings": ["A young traveler feels worried while traveling alone to a relative's home."],
+    "contentWarnings": [
+      "A young traveler feels worried while traveling alone to a relative's home."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["license-review-agent", "product-review-agent"],
+    "reviewedBy": [
+      "license-review-agent",
+      "product-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/the-day-i-left-home-for-the-city.txt",
-    "sourceSnapshotPath": "source/children/open-readers/the-day-i-left-home-for-the-city.txt"
+    "sourceSnapshotPath": "source/children/open-readers/the-day-i-left-home-for-the-city.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/the-day-i-left-home-for-the-city.json",
+      "sha256": "29719c7a46f1e14868233f188c316fbe562ae6c4497d527ffd724dcd9182e303",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"The Day I Left Home for the City\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-holidays-with-grandmother",
     "title": "Holidays with Grandmother",
     "audience": "children",
     "difficulty": "challenge",
-    "authors": ["Violet Otieno"],
-    "illustrators": ["Catherine Groenewald"],
+    "authors": [
+      "Violet Otieno"
+    ],
+    "illustrators": [
+      "Catherine Groenewald"
+    ],
     "sourceUrl": "https://africanstorybook.org/reader.php?id=12084",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0243_holidays-with-grandmother.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L247",
@@ -291,23 +618,53 @@
     "attribution": "\"Holidays with Grandmother,\" Violet Otieno, illustrated by Catherine Groenewald, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "ed610b5477540bed2d7db24901bd6c476187f847be5329395822bf9dcc45a78b",
     "practiceSha256": "50b8631f5b55f35390aa192a9ff894a1744369402dff9884ad2833fe9a681a58",
-    "adaptationNotes": ["Excerpted from pages 11-20 of the English edition.", "Line wrapping normalized; punctuation already ASCII."],
+    "adaptationNotes": [
+      "Excerpted from pages 11-20 of the English edition.",
+      "Line wrapping normalized; punctuation already ASCII."
+    ],
     "wordCount": 307,
-    "contentWarnings": ["A farmer briefly threatens to keep wandering cows."],
+    "contentWarnings": [
+      "A farmer briefly threatens to keep wandering cows."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["license-review-agent", "product-review-agent"],
+    "reviewedBy": [
+      "license-review-agent",
+      "product-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/holidays-with-grandmother.txt",
-    "sourceSnapshotPath": "source/children/open-readers/holidays-with-grandmother.txt"
+    "sourceSnapshotPath": "source/children/open-readers/holidays-with-grandmother.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/holidays-with-grandmother.json",
+      "sha256": "5e919c867482b20c594190401ab23ed1c7a389c12902f7eb9e0287387eb7a8fa",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"Holidays with Grandmother\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   },
   {
     "id": "children-my-first-pair-of-shoes",
     "title": "My First Pair of Shoes",
     "audience": "children",
     "difficulty": "challenge",
-    "authors": ["Ursula Nafula"],
-    "translators": ["Ursula Nafula"],
-    "illustrators": ["Rob Owen"],
+    "authors": [
+      "Ursula Nafula"
+    ],
+    "translators": [
+      "Ursula Nafula"
+    ],
+    "illustrators": [
+      "Rob Owen"
+    ],
     "sourceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0256_my-first-pair-of-shoes.md",
     "sourceSnapshotUrl": "https://raw.githubusercontent.com/global-asp/asp-source/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/0256_my-first-pair-of-shoes.md",
     "licenseEvidenceUrl": "https://github.com/global-asp/asp-source/blob/b5c3d5b2266ad936e5f20fa878e839b32b02b4ba/en/README.md#L260",
@@ -317,13 +674,37 @@
     "attribution": "\"My First Pair of Shoes,\" Ursula Nafula, translated by Ursula Nafula, illustrated by Rob Owen, © African Storybook Initiative, CC BY 4.0.",
     "originalSha256": "c8e821c710673174ce843afba6de8575896aa1bd378046eb542a95b12ed500ee",
     "practiceSha256": "c8e821c710673174ce843afba6de8575896aa1bd378046eb542a95b12ed500ee",
-    "adaptationNotes": ["Full English text retained.", "Upstream page markers and metadata removed; line wrapping normalized."],
+    "adaptationNotes": [
+      "Full English text retained.",
+      "Upstream page markers and metadata removed; line wrapping normalized."
+    ],
     "wordCount": 318,
-    "contentWarnings": ["Christmas shopping and wanting new possessions."],
+    "contentWarnings": [
+      "Christmas shopping and wanting new possessions."
+    ],
     "reviewedAt": "2026-07-17",
-    "reviewedBy": ["material-candidate-agent", "main-review-agent"],
+    "reviewedBy": [
+      "material-candidate-agent",
+      "main-review-agent"
+    ],
     "reviewStatus": "approved",
     "relativePath": "children/open-readers/my-first-pair-of-shoes.txt",
-    "sourceSnapshotPath": "source/children/open-readers/my-first-pair-of-shoes.txt"
+    "sourceSnapshotPath": "source/children/open-readers/my-first-pair-of-shoes.txt",
+    "learningSupport": {
+      "language": "zh-CN",
+      "relativePath": "support/zh-CN/my-first-pair-of-shoes.json",
+      "sha256": "e1a1c6954a79314ce99a2e8960c68bb4e57502dfa6bd2781f92126522a2dbbbc",
+      "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+      "licenseName": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Chinese translation and vocabulary notes for \"My First Pair of Shoes\" generated offline by Key Trail contributors; derivative of the attributed source.",
+      "generatedBy": "offline-agent",
+      "generatedAt": "2026-07-19",
+      "reviewedBy": [
+        "bilingual-final-validation-agent",
+        "bilingual-second-validation-agent"
+      ],
+      "reviewStatus": "approved"
+    }
   }
 ]

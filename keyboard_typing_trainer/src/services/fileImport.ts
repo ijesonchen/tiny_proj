@@ -27,6 +27,7 @@ export interface ImportPreview {
   selectedFiles: number
   acceptedFiles: number
   totalBytes: number
+  totalCharacters: number
   replacements: number
   removedCharacters: number
   warnings: string[]
@@ -209,6 +210,7 @@ export async function prepareImport(
   const materials: Material[] = []
   let replacements = 0
   let removedCharacters = 0
+  let totalCharacters = 0
 
   for (const entry of normalized) {
     replacements += entry.replacements
@@ -217,6 +219,7 @@ export async function prepareImport(
       warnings.push(`Skipped ${entry.relativePath}: no English practice text found.`)
       continue
     }
+    totalCharacters += entry.normalizedText.length
     const contentHash = await sha256(entry.normalizedText)
     materials.push({
       id: `import-${contentHash.slice(0, 16)}`,
@@ -234,6 +237,7 @@ export async function prepareImport(
     selectedFiles: selected.length,
     acceptedFiles: materials.length,
     totalBytes,
+    totalCharacters,
     replacements,
     removedCharacters,
     warnings,

@@ -1188,6 +1188,62 @@ kbd {
   color: rgb(23 50 77 / 42%);
 }
 
+.source-window-marker {
+  color: var(--ink-soft);
+  letter-spacing: 0.12em;
+}
+
+.practice-character-progress {
+  display: block;
+  margin-top: 18px;
+  color: var(--ink-soft);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: right;
+}
+
+.learning-support {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border: 1px solid rgb(23 50 77 / 14%);
+  border-radius: 14px;
+  background: rgb(255 248 231 / 82%);
+}
+
+.learning-support .eyebrow {
+  margin-bottom: 5px;
+}
+
+.learning-support-translation {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.learning-support-vocabulary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.vocabulary-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  background: var(--green-soft);
+  font-size: 0.78rem;
+}
+
+.vocabulary-chip strong {
+  color: var(--ink);
+}
+
 .practice-copy-error {
   border-color: rgb(214 90 74 / 56%);
 }

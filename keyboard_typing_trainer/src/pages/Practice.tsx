@@ -18,6 +18,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { LearningSupportPanel } from '../components/LearningSupportPanel'
 import { PracticeText } from '../components/PracticeText'
 import { VirtualKeyboard } from '../components/VirtualKeyboard'
 import { useAppData } from '../context/appData'
@@ -28,7 +29,10 @@ import {
   practiceReducer,
 } from '../domain/practiceEngine'
 import {
-  buildPracticeTarget,
+  buildPracticeDocument,
+  findCurrentLearningSegment,
+} from '../domain/learningSupport'
+import {
   getCharacterSpeechLabel,
   getCompletedWordBeforeCursor,
 } from '../domain/text'
@@ -38,15 +42,7 @@ import { useI18n } from '../i18n'
 import { speech } from '../services/speech'
 
 const ACTIVE_PRACTICE_KEY = 'key-trail-active-practice'
-
-function trimPracticeText(text: string, maxLength = 420): string {
-  if (text.length <= maxLength) {
-    return text
-  }
-  const segment = text.slice(0, maxLength)
-  const lastSpace = segment.lastIndexOf(' ')
-  return segment.slice(0, Math.max(lastSpace, maxLength - 40))
-}
+const CHARACTER_SPEECH_DELAY_MS = 140
 
 export default function Practice() {
   const { kind, id } = useParams()
@@ -77,10 +73,16 @@ export default function Practice() {
     }),
     [course, settings],
   )
-  const target = useMemo(
-    () => trimPracticeText(buildPracticeTarget(content, config)),
-    [config, content],
+  const practiceDocument = useMemo(
+    () =>
+      buildPracticeDocument(
+        content,
+        material?.learningSupport,
+        config,
+      ),
+    [config, content, material?.learningSupport],
   )
+  const target = practiceDocument.target
   const [state, dispatch] = useReducer(
     practiceReducer,
     undefined,
@@ -105,8 +107,14 @@ export default function Practice() {
   const pendingCode = useRef<string | null>(null)
   const compositionActive = useRef(false)
   const ignoreCompositionCommit = useRef(false)
-  const speechSequence = useRef(0)
   const lastSpeechCue = useRef('')
+  const speechTimer = useRef<number | null>(null)
+  const speechBusy = useRef<'character' | 'word' | null>(null)
+  const pendingCharacterSpeech = useRef<string | null>(null)
+  const pendingWordSpeech = useRef<string[]>([])
+  const speechGeneration = useRef(0)
+  const completionSpeechPending = useRef(false)
+  const pendingResultPath = useRef<string | null>(null)
   const saveInFlight = useRef(false)
   const completedSession = useRef<SessionRecord | null>(null)
   const mounted = useRef(false)
@@ -126,30 +134,84 @@ export default function Practice() {
     window.setTimeout(() => inputRef.current?.focus(), 0)
   }, [])
 
-  const speakPrompts = useCallback(
-    async (prompts: string[]) => {
-      if (prompts.length === 0) {
-        return
-      }
-      const sequence = speechSequence.current + 1
-      speechSequence.current = sequence
-      setSpeechError(null)
+  const clearSpeechTimer = useCallback(() => {
+    if (speechTimer.current !== null) {
+      window.clearTimeout(speechTimer.current)
+      speechTimer.current = null
+    }
+  }, [])
 
-      try {
-        for (const prompt of prompts) {
-          if (speechSequence.current !== sequence) {
-            return
-          }
-          await speech.speak(prompt)
-        }
-      } catch {
-        if (speechSequence.current === sequence) {
-          setSpeechError(text.practice.speechUnavailable)
+  const flushResultNavigation = useCallback(() => {
+    const path = pendingResultPath.current
+    if (
+      path === null ||
+      completionSpeechPending.current ||
+      speechBusy.current !== null ||
+      pendingWordSpeech.current.length > 0 ||
+      pendingCharacterSpeech.current !== null ||
+      speechTimer.current !== null
+    ) {
+      return
+    }
+    pendingResultPath.current = null
+    navigate(path, { replace: true })
+  }, [navigate])
+
+  const playPendingSpeech = useCallback(async () => {
+    if (speechBusy.current !== null) {
+      return
+    }
+    const generation = speechGeneration.current
+    const word = pendingWordSpeech.current.shift() ?? null
+    const prompt =
+      word ?? pendingCharacterSpeech.current
+    if (prompt === null) {
+      return
+    }
+    const priority = word === null ? 'character' : 'word'
+    if (priority === 'character') {
+      pendingCharacterSpeech.current = null
+    }
+    speechBusy.current = priority
+    setSpeechError(null)
+
+    try {
+      await speech.speak(prompt)
+    } catch {
+      if (speechGeneration.current === generation) {
+        setSpeechError(text.practice.speechUnavailable)
+      }
+    } finally {
+      if (speechGeneration.current === generation) {
+        speechBusy.current = null
+        if (pendingWordSpeech.current.length > 0) {
+          void playPendingSpeech()
+        } else if (pendingCharacterSpeech.current !== null) {
+          clearSpeechTimer()
+          speechTimer.current = window.setTimeout(() => {
+            speechTimer.current = null
+            void playPendingSpeech()
+          }, CHARACTER_SPEECH_DELAY_MS)
+        } else {
+          completionSpeechPending.current = false
+          flushResultNavigation()
         }
       }
-    },
-    [text.practice.speechUnavailable],
-  )
+    }
+  }, [
+    clearSpeechTimer,
+    flushResultNavigation,
+    text.practice.speechUnavailable,
+  ])
+
+  const cancelSpeechPrompts = useCallback(() => {
+    speechGeneration.current += 1
+    clearSpeechTimer()
+    pendingCharacterSpeech.current = null
+    pendingWordSpeech.current = []
+    speechBusy.current = null
+    speech.cancel()
+  }, [clearSpeechTimer])
 
   const saveCompletedPractice = useCallback(() => {
     if (state.status !== 'completed' || saveInFlight.current) {
@@ -157,6 +219,9 @@ export default function Practice() {
     }
     if (completedSession.current === null) {
       const metrics = calculateMetrics(state)
+      completionSpeechPending.current =
+        settings.speechMode !== 'off' &&
+        getCompletedWordBeforeCursor(target, state.cursor) !== ''
       completedSession.current = {
         ...metrics,
         id: sessionId,
@@ -177,7 +242,8 @@ export default function Practice() {
     void completeSession(session)
       .then(() => {
         if (mounted.current) {
-          navigate(`/result/${session.id}`, { replace: true })
+          pendingResultPath.current = `/result/${session.id}`
+          flushResultNavigation()
         }
       })
       .catch((reason) => {
@@ -194,13 +260,15 @@ export default function Practice() {
   }, [
     completeSession,
     course?.id,
+    flushResultNavigation,
     material?.id,
     material?.origin,
-    navigate,
     sessionId,
+    settings.speechMode,
     state,
     text.practice.saveUnavailable,
     title,
+    target,
   ])
 
   useEffect(() => {
@@ -261,13 +329,12 @@ export default function Practice() {
     state.status,
   ])
 
-  useEffect(() => () => speech.cancel(), [])
+  useEffect(() => () => cancelSpeechPrompts(), [cancelSpeechPrompts])
 
   useEffect(() => {
     if (settings.speechMode === 'off' || state.status === 'paused') {
-      speechSequence.current += 1
       lastSpeechCue.current = ''
-      speech.cancel()
+      cancelSpeechPrompts()
       return
     }
 
@@ -279,29 +346,44 @@ export default function Practice() {
       return
     }
 
-    const cue = `${target}:${state.status}:${state.cursor}`
+    const cue = `${kind ?? ''}:${id ?? ''}:${state.status}:${state.cursor}`
     if (lastSpeechCue.current === cue) {
       return
     }
     lastSpeechCue.current = cue
 
-    const prompts: string[] = []
     const completedWord = getCompletedWordBeforeCursor(target, state.cursor)
-    if (completedWord) {
-      prompts.push(completedWord)
-    }
-
+    let nextCharacterPrompt: string | null = null
     if (state.status !== 'completed') {
       const nextCharacter = target[state.cursor]
       if (nextCharacter !== undefined) {
-        prompts.push(getCharacterSpeechLabel(nextCharacter))
+        nextCharacterPrompt = getCharacterSpeechLabel(nextCharacter)
       }
     }
 
-    void speakPrompts(prompts)
+    pendingCharacterSpeech.current = nextCharacterPrompt
+    if (completedWord) {
+      pendingWordSpeech.current.push(completedWord)
+      clearSpeechTimer()
+      if (speechBusy.current === 'character') {
+        speech.cancel()
+      } else if (speechBusy.current === null) {
+        void playPendingSpeech()
+      }
+    } else if (speechBusy.current === null) {
+      clearSpeechTimer()
+      speechTimer.current = window.setTimeout(() => {
+        speechTimer.current = null
+        void playPendingSpeech()
+      }, CHARACTER_SPEECH_DELAY_MS)
+    }
   }, [
+    cancelSpeechPrompts,
+    clearSpeechTimer,
+    id,
+    kind,
+    playPendingSpeech,
     settings.speechMode,
-    speakPrompts,
     state.currentError,
     state.cursor,
     state.status,
@@ -309,11 +391,21 @@ export default function Practice() {
   ])
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.repeat || event.nativeEvent.isComposing) {
+    if (event.repeat) {
       pendingCode.current = null
       event.preventDefault()
       return
     }
+    if (
+      event.nativeEvent.isComposing ||
+      event.nativeEvent.keyCode === 229
+    ) {
+      pendingCode.current = null
+      return
+    }
+    compositionActive.current = false
+    ignoreCompositionCommit.current = false
+    event.currentTarget.value = ''
     if (event.key === 'Backspace') {
       pendingCode.current = null
       event.preventDefault()
@@ -327,11 +419,20 @@ export default function Practice() {
       event.preventDefault()
     } else if (
       event.key.length === 1 &&
+      /^[\x20-\x7E]$/.test(event.key) &&
       !event.ctrlKey &&
       !event.altKey &&
       !event.metaKey
     ) {
-      pendingCode.current = event.code
+      event.preventDefault()
+      sessionStorage.setItem(ACTIVE_PRACTICE_KEY, 'true')
+      dispatch({
+        type: 'INPUT',
+        value: event.key,
+        code: event.code,
+        at: Date.now(),
+      })
+      pendingCode.current = null
     } else {
       pendingCode.current = null
     }
@@ -345,9 +446,9 @@ export default function Practice() {
       compositionActive.current ||
       ignoreCompositionCommit.current ||
       inputEvent.isComposing ||
-      inputEvent.inputType === 'insertCompositionText'
+      inputEvent.inputType === 'insertCompositionText' ||
+      inputEvent.inputType === 'insertFromComposition'
     ) {
-      ignoreCompositionCommit.current = false
       return
     }
     if (value.length !== 1 || state.status === 'paused') {
@@ -364,6 +465,10 @@ export default function Practice() {
   }
 
   const currentCharacter = target[state.cursor]
+  const currentLearningSegment = findCurrentLearningSegment(
+    practiceDocument.ranges,
+    state.cursor,
+  )
   const currentCharacterLabel =
     currentCharacter === ' ' ? text.common.space : currentCharacter
   const practiceAnnouncement =
@@ -532,7 +637,15 @@ export default function Practice() {
           target={target}
           cursor={state.cursor}
           currentError={state.currentError}
+          progressLabel={text.practice.characterProgress}
         />
+        {settings.showChineseSupport && currentLearningSegment && (
+          <LearningSupportPanel
+            segment={currentLearningSegment}
+            title={text.practice.chineseSupportTitle}
+            vocabularyTitle={text.practice.vocabularyTitle}
+          />
+        )}
       </div>
       <div
         className="visually-hidden"
@@ -559,27 +672,36 @@ export default function Practice() {
         onBeforeInput={(event) => {
           if (
             event.nativeEvent.inputType === 'insertFromPaste' ||
-            event.nativeEvent.inputType === 'insertFromDrop' ||
-            event.nativeEvent.inputType === 'insertCompositionText'
+            event.nativeEvent.inputType === 'insertFromDrop'
           ) {
             event.preventDefault()
           }
         }}
         onCompositionStart={() => {
           compositionActive.current = true
+          pendingCode.current = null
         }}
         onCompositionEnd={(event) => {
           compositionActive.current = false
           ignoreCompositionCommit.current = true
           event.currentTarget.value = ''
-          window.setTimeout(() => {
-            ignoreCompositionCommit.current = false
-          }, 0)
         }}
         onPaste={(event) => event.preventDefault()}
         onDrop={(event) => event.preventDefault()}
-        onFocus={() => setInputFocused(true)}
-        onBlur={() => setInputFocused(false)}
+        onFocus={(event) => {
+          compositionActive.current = false
+          ignoreCompositionCommit.current = false
+          pendingCode.current = null
+          event.currentTarget.value = ''
+          setInputFocused(true)
+        }}
+        onBlur={(event) => {
+          compositionActive.current = false
+          ignoreCompositionCommit.current = false
+          pendingCode.current = null
+          event.currentTarget.value = ''
+          setInputFocused(false)
+        }}
         onKeyDown={handleKeyDown}
         onInput={handleInput}
       />

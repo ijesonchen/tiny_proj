@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-my-first-pair-of-shoes",
+  "sourcePracticeSha256": "c8e821c710673174ce843afba6de8575896aa1bd378046eb542a95b12ed500ee",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "I had never worn shoes before. When I saw children wearing nice shoes, I would look at them with longing. My mother would say, \"You will have many pairs in the future, just wait!\" Sometimes I did not believe her. \"When is the future?\" I asked her one day. Time passed and it was nearly Christmas. Everybody was busy going to the market and coming back with bags of new things. \"Mother, are we going to the market?\" I asked her. The day before Christmas, my mother woke me up earlier than usual. She asked me to fetch the big shopping basket she always carried to the market. At the open-air market there were many parents with their children. They were buying new clothes and stocking up on food. We went straight to where there were many different types of shoes. My eyes were wide with amazement. I gaped at row after row of neatly arranged shoes. After trying on many pairs, I settled for black lace-up shoes. At home that night, I couldn't sleep. I was so excited thinking of how I would wear my new shoes and show off to every child in the village. After a while, I got out of bed and put on the shoes. I walked slowly around the room and then put the shoes back into the box. I lay down again, but I couldn't sleep. I got up and tried on the shoes a second time. I strutted around the room for a while and then put them back. I lay down once more and tried to sleep. But I got up a third time. I put on the shoes and jumped around the room. Then I felt tired. I decided to get back into bed. The following morning, I was woken by my mother. \"What is this I see?\" she asked. I was wearing my new shoes in bed!",
+      "zh": "我以前从没穿过鞋。每当看到别的孩子穿着漂亮的鞋，我都会羡慕地望着。妈妈总会说：“以后你会有很多双鞋的，等着吧！”有时我并不相信她。有一天，我问她：“以后是什么时候？”时间一天天过去，圣诞节快到了。大家都忙着去市场，又提着一袋袋新东西回来。“妈妈，我们要去市场吗？”我问她。圣诞节前一天，妈妈比平时更早叫醒我。她让我拿来她常带去市场的大购物篮。露天市场里有许多带着孩子的父母。他们在买新衣服，也在储备食物。我们径直来到卖各种鞋子的地方。我惊讶得睁大了眼睛，目瞪口呆地看着一排又一排摆放整齐的鞋。试过许多双后，我选了一双黑色系带鞋。那天晚上回到家，我怎么也睡不着。我兴奋地想着，自己会穿着新鞋向村里的每个孩子炫耀。过了一会儿，我下床穿上鞋，在房间里慢慢走了一圈，然后把鞋放回盒子。我又躺下，可还是睡不着。我第二次起床试穿新鞋，神气地在房间里走了一会儿，再把鞋放回去。我再次躺下，努力想睡着，但第三次又起了床。我穿上鞋，在房间里跳来跳去。后来我觉得累了，决定回床上睡觉。第二天早晨，妈妈把我叫醒。“我看见了什么？”她问。原来我竟然穿着新鞋睡在床上！",
+      "vocabulary": [
+        {
+          "term": "longing",
+          "lemma": "longing",
+          "partOfSpeech": "noun",
+          "meaningZh": "渴望；向往",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "amazement",
+          "lemma": "amazement",
+          "partOfSpeech": "noun",
+          "meaningZh": "惊讶；惊奇",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "gaped",
+          "lemma": "gape",
+          "partOfSpeech": "verb",
+          "meaningZh": "目瞪口呆地看",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "neatly",
+          "lemma": "neatly",
+          "partOfSpeech": "adverb",
+          "meaningZh": "整齐地",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "strutted",
+          "lemma": "strut",
+          "partOfSpeech": "verb",
+          "meaningZh": "神气地走；昂首阔步",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

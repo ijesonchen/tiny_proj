@@ -228,6 +228,31 @@ test('imports and practices a normalized text file', async ({ page }) => {
   )
 })
 
+test('keeps a one MiB imported text as the complete practice target', async ({
+  page,
+}) => {
+  const content = 'a'.repeat(1024 * 1024)
+  await page.goto('/library')
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'one-megabyte.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(content),
+  })
+
+  await expect(
+    page.getByText(/1,048,576 bytes read in full; 1,048,576 practice characters/),
+  ).toBeVisible()
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  const material = page.locator('.material-row').filter({
+    has: page.getByRole('heading', { name: 'one-megabyte' }),
+  })
+  await material.getByRole('link', { name: 'Practice', exact: true }).click()
+
+  const source = page.locator('.source-text')
+  await expect(source).toHaveAttribute('data-target-length', String(content.length))
+  await expect(source.locator('span')).toHaveCount(1201)
+})
+
 test('loads a built-in text into the practice state before typing', async ({
   page,
 }) => {
@@ -247,6 +272,8 @@ test('loads a built-in text into the practice state before typing', async ({
     'aria-label',
     'Typing input. Next character: space',
   )
+  await expect(page.getByText('Chinese support')).toBeVisible()
+  await expect(page.getByText(/我喜欢和朋友一起跳绳/)).toBeVisible()
 })
 
 test('keeps the current character visible in a narrow long-text view', async ({
@@ -339,6 +366,227 @@ test('automatically reads the next character and completed word', async ({ page 
     .toContain('asdf')
 })
 
+test('reads a word before its trailing punctuation', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.speechSynthesis, 'getVoices', {
+      configurable: true,
+      value: () => [],
+    })
+    Object.defineProperty(window.speechSynthesis, 'cancel', {
+      configurable: true,
+      value: () => undefined,
+    })
+    Object.defineProperty(window.speechSynthesis, 'speak', {
+      configurable: true,
+      value: (utterance: SpeechSynthesisUtterance) => {
+        const spoken = JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+        ) as string[]
+        spoken.push(utterance.text)
+        sessionStorage.setItem('key-trail-test-speech', JSON.stringify(spoken))
+        window.setTimeout(() => utterance.onend?.({} as SpeechSynthesisEvent), 0)
+      },
+    })
+  })
+  await page.goto('/settings')
+  await page
+    .getByRole('checkbox', { name: /Enable automatic speech/ })
+    .check()
+  await page.goto('/library')
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'punctuation.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('wonders, next'),
+  })
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  await page
+    .locator('.material-row')
+    .filter({ has: page.getByRole('heading', { name: 'punctuation' }) })
+    .getByRole('link', { name: 'Practice', exact: true })
+    .click()
+  await expect(typingInput(page)).toBeFocused()
+  await expect(page.getByText('Auto speech on')).toBeVisible()
+  await page.keyboard.type('wonders')
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+        ) as string[],
+      ),
+    )
+    .toContain('wonders')
+})
+
+test('does not let a character prompt cancel a completed word', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let active: SpeechSynthesisUtterance | null = null
+    const read = (key: string) =>
+      JSON.parse(sessionStorage.getItem(key) ?? '[]') as string[]
+    const append = (key: string, value: string) =>
+      sessionStorage.setItem(key, JSON.stringify([...read(key), value]))
+
+    Object.defineProperty(window.speechSynthesis, 'getVoices', {
+      configurable: true,
+      value: () => [],
+    })
+    Object.defineProperty(window.speechSynthesis, 'cancel', {
+      configurable: true,
+      value: () => {
+        if (active !== null) {
+          append('key-trail-test-cancelled', active.text)
+          active = null
+        }
+      },
+    })
+    Object.defineProperty(window.speechSynthesis, 'speak', {
+      configurable: true,
+      value: (utterance: SpeechSynthesisUtterance) => {
+        active = utterance
+        append('key-trail-test-started', utterance.text)
+      },
+    })
+  })
+  await page.goto('/settings')
+  await page
+    .getByRole('checkbox', { name: /Enable automatic speech/ })
+    .check()
+  await page.goto('/practice/course/home-row')
+  await page.waitForTimeout(180)
+  await page.keyboard.type('asdf')
+
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        JSON.parse(
+          sessionStorage.getItem('key-trail-test-started') ?? '[]',
+        ) as string[],
+      ),
+    )
+    .toContain('asdf')
+
+  await page.keyboard.type(' ')
+  await page.waitForTimeout(180)
+  const cancelled = await page.evaluate(
+    () =>
+      JSON.parse(
+        sessionStorage.getItem('key-trail-test-cancelled') ?? '[]',
+      ) as string[],
+  )
+  expect(cancelled).not.toContain('asdf')
+})
+
+test('queues completed words and finishes the last word before results', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let active: SpeechSynthesisUtterance | null = null
+    const append = (value: string) => {
+      const started = JSON.parse(
+        sessionStorage.getItem('key-trail-test-started') ?? '[]',
+      ) as string[]
+      sessionStorage.setItem(
+        'key-trail-test-started',
+        JSON.stringify([...started, value]),
+      )
+    }
+
+    Object.defineProperty(window.speechSynthesis, 'getVoices', {
+      configurable: true,
+      value: () => [],
+    })
+    Object.defineProperty(window.speechSynthesis, 'cancel', {
+      configurable: true,
+      value: () => {
+        active = null
+      },
+    })
+    Object.defineProperty(window.speechSynthesis, 'speak', {
+      configurable: true,
+      value: (utterance: SpeechSynthesisUtterance) => {
+        append(utterance.text)
+        active = utterance
+        if (utterance.text.length === 1) {
+          window.setTimeout(() => {
+            if (active === utterance) {
+              active = null
+              utterance.onend?.({} as SpeechSynthesisEvent)
+            }
+          }, 0)
+        }
+      },
+    })
+    ;(
+      window as Window & {
+        __keyTrailFinishSpeech?: () => void
+      }
+    ).__keyTrailFinishSpeech = () => {
+      const utterance = active
+      active = null
+      utterance?.onend?.({} as SpeechSynthesisEvent)
+    }
+  })
+  await page.goto('/settings')
+  await page
+    .getByRole('checkbox', { name: /Enable automatic speech/ })
+    .check()
+  await page.goto('/library')
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'word-queue.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('alpha beta gamma'),
+  })
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  await page
+    .locator('.material-row')
+    .filter({ has: page.getByRole('heading', { name: 'word-queue' }) })
+    .getByRole('link', { name: 'Practice', exact: true })
+    .click()
+  await page.waitForTimeout(180)
+  await page.keyboard.type('alpha beta gamma')
+
+  const spokenWords = () =>
+    page.evaluate(() => {
+      const started = JSON.parse(
+        sessionStorage.getItem('key-trail-test-started') ?? '[]',
+      ) as string[]
+      return started.filter((value) => value.length > 1)
+    })
+  await expect.poll(spokenWords).toEqual(['alpha'])
+  await expect(page).toHaveURL(/\/practice\//)
+
+  await page.evaluate(() => {
+    ;(
+      window as Window & {
+        __keyTrailFinishSpeech?: () => void
+      }
+    ).__keyTrailFinishSpeech?.()
+  })
+  await expect.poll(spokenWords).toEqual(['alpha', 'beta'])
+
+  await page.evaluate(() => {
+    ;(
+      window as Window & {
+        __keyTrailFinishSpeech?: () => void
+      }
+    ).__keyTrailFinishSpeech?.()
+  })
+  await expect.poll(spokenWords).toEqual(['alpha', 'beta', 'gamma'])
+  await expect(page).toHaveURL(/\/practice\//)
+
+  await page.evaluate(() => {
+    ;(
+      window as Window & {
+        __keyTrailFinishSpeech?: () => void
+      }
+    ).__keyTrailFinishSpeech?.()
+  })
+  await expect(page).toHaveURL(/\/result\//)
+})
+
 test('restores typing focus after guide and pause controls', async ({ page }) => {
   await page.goto('/practice/course/home-row')
   const capture = typingInput(page)
@@ -424,6 +672,30 @@ test('ignores control, paste, repeated, and composition input', async ({
   await page.keyboard.up('a')
   await expect(page.locator('.source-done')).toHaveCount(1)
   await expect(errorCount).toHaveText('0')
+})
+
+test('recovers English typing when compositionend is missing', async ({
+  page,
+}) => {
+  await page.goto('/practice/course/home-row')
+  const capture = typingInput(page)
+  await capture.dispatchEvent('compositionstart', { data: '中' })
+  await capture.evaluate((element) => {
+    const input = element as HTMLTextAreaElement
+    input.value = '中'
+    input.dispatchEvent(
+      new InputEvent('input', {
+        bubbles: true,
+        data: '中',
+        inputType: 'insertCompositionText',
+        isComposing: true,
+      }),
+    )
+  })
+
+  await page.keyboard.type('a')
+  await expect(page.locator('.source-text')).toHaveAttribute('data-cursor', '1')
+  await expect(page.getByText('Try a again', { exact: true })).toHaveCount(0)
 })
 
 test('blocks direct navigation to a locked course', async ({ page }) => {

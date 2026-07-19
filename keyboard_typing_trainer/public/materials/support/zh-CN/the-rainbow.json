@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-the-rainbow",
+  "sourcePracticeSha256": "463a3ca7bba7f508ac03091bdb1fdb550ff506a214f03b21b2bed9a2e5e15894",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "I love the rainbow. I love all the colours of the rainbow. I wish I could have a rainbow house. It could have a red roof. It could have blue windows. I could have it painted yellow outside. It could have violet walls inside. It could have orange flowers. It could have an indigo bed. It could have a green garden.",
+      "zh": "我喜欢彩虹。我喜欢彩虹的所有颜色。我希望自己能有一座彩虹房子。它可以有红色的屋顶、蓝色的窗户，外面刷成黄色，里面有紫罗兰色的墙。它还可以有橙色的花、靛蓝色的床和绿色的花园。",
+      "vocabulary": [
+        {
+          "term": "rainbow",
+          "lemma": "rainbow",
+          "partOfSpeech": "noun",
+          "meaningZh": "彩虹",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "roof",
+          "lemma": "roof",
+          "partOfSpeech": "noun",
+          "meaningZh": "屋顶",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "violet",
+          "lemma": "violet",
+          "partOfSpeech": "adjective",
+          "meaningZh": "紫罗兰色的",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "indigo",
+          "lemma": "indigo",
+          "partOfSpeech": "adjective",
+          "meaningZh": "靛蓝色的",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

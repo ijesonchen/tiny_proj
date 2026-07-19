@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-namukurus-bicycle",
+  "sourcePracticeSha256": "0eedeadf5a83e80caffb5d4f855fa97978664865ea6c0366445f4ac071a0d7b4",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "Namukuru and her brother are ready for school. Namukuru carries her brother on her bicycle. Their friends cheer for them as they ride into school. While they are in the classroom, a monkey arrives outside. The monkey rides away on Namukuru's bicycle! The children chase the monkey. The monkey leaves the bicycle under a tree. The monkey swims to an island in the middle of the lake. He climbs high into a tree. The monkey waves goodbye! The children wave back. Namukuru has her bicycle again.",
+      "zh": "纳穆库鲁和弟弟准备去上学。她骑自行车载着弟弟。朋友们看见他们骑进学校，便为他们欢呼。他们在教室里时，一只猴子来到外面，骑走了纳穆库鲁的自行车！孩子们追赶猴子。猴子把自行车留在树下，游到湖中央的一座小岛上，又爬上高高的树。猴子挥手告别，孩子们也向它挥手。纳穆库鲁终于找回了自行车。",
+      "vocabulary": [
+        {
+          "term": "cheer",
+          "lemma": "cheer",
+          "partOfSpeech": "verb",
+          "meaningZh": "欢呼；加油",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "chase",
+          "lemma": "chase",
+          "partOfSpeech": "verb",
+          "meaningZh": "追赶",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "island",
+          "lemma": "island",
+          "partOfSpeech": "noun",
+          "meaningZh": "岛；岛屿",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "climbs",
+          "lemma": "climb",
+          "partOfSpeech": "verb",
+          "meaningZh": "攀爬",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

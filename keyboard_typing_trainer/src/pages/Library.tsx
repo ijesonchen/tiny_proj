@@ -76,6 +76,9 @@ export default function Library() {
               </div>
               <span className="eyebrow">
                 {material.difficulty} · {text.library.openReader}
+                {material.learningSupport
+                  ? ` · ${text.library.chineseSupportBadge}`
+                  : ''}
               </span>
               <h3>{material.title}</h3>
               <p>{material.attribution}</p>

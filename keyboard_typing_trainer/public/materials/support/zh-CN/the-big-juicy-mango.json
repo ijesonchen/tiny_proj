@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-the-big-juicy-mango",
+  "sourcePracticeSha256": "e9b9d4d9e681989c6401783cb8b2e754a3e9efa184a6470afcb68662e29cce24",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "A tiny shoot begins to show, a tiny plant begins to grow. Reaching higher towards the sun, reaching higher until it's done. Now it's a big tree, leafy and green, spreading its branches so it can be seen. The branches are strong now, sturdy and steady. The tree needs some fruit now; the branches are ready. First come the flowers, then come the bees. Then, after the bees, come the fruit on the trees. The mangoes are picked by my fumbling hands and put into big baskets to eat or make jams. This juicy red mango looks delicious and fresh. Inside of the skin is bright yellow flesh. Just one bite to taste it: sweet, juicy, cool. That one little taste is making me drool! My mango is finished. I ate it so fast. I must get another, and it won't be my last!",
+      "zh": "一棵小小的嫩芽露出来，一株小植物开始生长。它朝着太阳越长越高，直到长成一棵枝叶繁茂的绿色大树。树枝如今强壮、结实又稳固，已经准备好结出果实。先开花，再引来蜜蜂，之后树上结出了果实。我用笨拙的双手摘下芒果，把它们放进大篮子里，可以直接吃，也可以做果酱。这个多汁的红芒果看起来新鲜又美味，果皮里面是鲜黄色的果肉。咬一口，甜甜的、凉凉的、汁水丰富，让我直流口水！我很快吃完了这个芒果，还想再拿一个，这绝不会是最后一个！",
+      "vocabulary": [
+        {
+          "term": "shoot",
+          "lemma": "shoot",
+          "partOfSpeech": "noun",
+          "meaningZh": "嫩芽；新枝",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "leafy",
+          "lemma": "leafy",
+          "partOfSpeech": "adjective",
+          "meaningZh": "枝叶繁茂的",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "sturdy",
+          "lemma": "sturdy",
+          "partOfSpeech": "adjective",
+          "meaningZh": "结实的；坚固的",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "fumbling",
+          "lemma": "fumble",
+          "partOfSpeech": "adjective",
+          "meaningZh": "笨拙摸索的",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "drool",
+          "lemma": "drool",
+          "partOfSpeech": "verb",
+          "meaningZh": "流口水",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

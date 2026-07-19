@@ -53,6 +53,9 @@ const EN = {
     languageTitle: 'Interface language',
     languageLabel: 'Display language',
     languageDescription: 'Switch menus, settings, and practice instructions.',
+    chineseSupportLabel: 'Show Chinese learning support',
+    chineseSupportDescription:
+      'Show the current paragraph translation and selected vocabulary when available.',
     guideEyebrow: 'Guide',
     guideTitle: 'Display and motion',
     fingerHintsLabel: 'Show keyboard and finger guide',
@@ -127,6 +130,8 @@ const EN = {
     completeSaving: 'Practice complete. Saving your result.',
     incorrect: (character: string) => `Incorrect key. Try ${character} again.`,
     nextCharacter: (character: string) => `Next character: ${character}`,
+    characterProgress: (cursor: number, total: number) =>
+      `${cursor.toLocaleString()} / ${total.toLocaleString()} characters`,
     typingCompleteLabel: 'Typing input. Practice complete.',
     typingNextLabel: (character: string) =>
       `Typing input. Next character: ${character}`,
@@ -137,6 +142,8 @@ const EN = {
     pausedTitle: 'Rest your hands',
     pausedBody: 'The timer is stopped. Continue whenever you are ready.',
     continuePractice: 'Continue practice',
+    chineseSupportTitle: 'Chinese support',
+    vocabularyTitle: 'Selected vocabulary',
   },
   keyboard: {
     guideLabel: 'Keyboard and finger guide',
@@ -201,6 +208,7 @@ const EN = {
     readersTitle: 'Verified reading trails',
     licensedCount: (count: number) => `${count} licensed excerpts`,
     openReader: 'open reader',
+    chineseSupportBadge: 'Chinese support',
     note: 'Note',
     practiceExcerpt: 'Practice excerpt',
     openSourceLabel: (title: string) => `Open source for ${title}`,
@@ -238,6 +246,8 @@ const EN = {
     chooseFolder: 'Choose folder',
     checking: 'Checking your files...',
     readyToAdd: (count: number) => `${count} ready to add`,
+    completeContent: (bytes: number, characters: number) =>
+      `${bytes.toLocaleString()} bytes read in full; ${characters.toLocaleString()} practice characters.`,
     cleaned: (replacements: number, removed: number) =>
       `${replacements} punctuation replacements and ${removed} non-ASCII characters cleaned.`,
     addToLibrary: 'Add to library',
@@ -370,6 +380,8 @@ const ZH: Translation = {
     languageTitle: '界面语言',
     languageLabel: '显示语言',
     languageDescription: '切换菜单、设置和练习提示。',
+    chineseSupportLabel: '显示中文学习辅助',
+    chineseSupportDescription: '素材支持时，显示当前段落翻译和精选重点词。',
     guideEyebrow: '提示',
     guideTitle: '显示与动画',
     fingerHintsLabel: '显示键盘和指法提示',
@@ -437,6 +449,8 @@ const ZH: Translation = {
     completeSaving: '练习完成。正在保存结果。',
     incorrect: (character: string) => `按键不正确。请再试一次：${character}。`,
     nextCharacter: (character: string) => `下一个字符：${character}`,
+    characterProgress: (cursor: number, total: number) =>
+      `${cursor.toLocaleString()} / ${total.toLocaleString()} 个字符`,
     typingCompleteLabel: '输入框。练习已完成。',
     typingNextLabel: (character: string) => `输入框。下一个字符：${character}`,
     retrySaving: '重试保存',
@@ -446,6 +460,8 @@ const ZH: Translation = {
     pausedTitle: '让双手休息一下',
     pausedBody: '计时已停止。准备好后再继续。',
     continuePractice: '继续练习',
+    chineseSupportTitle: '中文辅助',
+    vocabularyTitle: '重点词汇',
   },
   keyboard: {
     guideLabel: '键盘和指法提示',
@@ -507,6 +523,7 @@ const ZH: Translation = {
     readersTitle: '已验证阅读路线',
     licensedCount: (count: number) => `${count} 篇已许可摘录`,
     openReader: '开放读物',
+    chineseSupportBadge: '中英辅助',
     note: '提示',
     practiceExcerpt: '练习摘录',
     openSourceLabel: (title: string) => `打开 ${title} 的来源`,
@@ -541,6 +558,8 @@ const ZH: Translation = {
     chooseFolder: '选择文件夹',
     checking: '正在检查文件...',
     readyToAdd: (count: number) => `${count} 篇可添加`,
+    completeContent: (bytes: number, characters: number) =>
+      `已完整读取 ${bytes.toLocaleString()} 字节，共 ${characters.toLocaleString()} 个练习字符。`,
     cleaned: (replacements: number, removed: number) =>
       `已清理 ${replacements} 处标点替换和 ${removed} 个非 ASCII 字符。`,
     addToLibrary: '添加到素材库',

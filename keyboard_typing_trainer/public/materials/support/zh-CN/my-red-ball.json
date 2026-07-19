@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-my-red-ball",
+  "sourcePracticeSha256": "3f1ae9109a841eae916b0be5ed2e86094a54f924626479cbdc601e6c4c2e671c",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "Ball. My ball. My red ball. My big red ball. I kick. I kick my ball. I kick my red ball. I kick my red ball hard! Where? Where is my ball? Where is my ball now? Where is my red ball now? It is up. It is high up. It is high up in the sky. It is high up in the sky. It is over the moon. It is gone!",
+      "zh": "球。我的球。我的红球。我的大红球。我踢。我踢我的球。我踢我的红球。我用力踢我的红球！在哪里？我的球在哪里？我的球现在在哪里？我的红球现在在哪里？它在上面。它在高高的上面。它在高高的天空中。它在高高的天空中。它在月亮上方。它不见了！",
+      "vocabulary": [
+        {
+          "term": "kick",
+          "lemma": "kick",
+          "partOfSpeech": "verb",
+          "meaningZh": "踢",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

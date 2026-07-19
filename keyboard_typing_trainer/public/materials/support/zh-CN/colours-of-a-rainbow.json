@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-colours-of-a-rainbow",
+  "sourcePracticeSha256": "bec1eab4e913c1b920152301117df2d31011d99b8a75d71ccdedc58a6f478418",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "A rainbow has seven colours. The first colour is red. Kewyu is wearing a red shirt. The second colour is orange. This is an orange. What else can you see that is the colour orange? The third colour is yellow. The yolk of an egg is yellow. What else can you see that is the colour yellow? The fourth colour is green. Our banana garden is green. The fifth colour is blue. The sky is blue. The sixth colour is indigo. These berries are the colour indigo. The seventh colour is violet. My dress is violet. Violet is my favourite colour! What is your favourite colour? Do you know the seven colours of the rainbow?",
+      "zh": "彩虹有七种颜色。第一种是红色，凯维尤穿着一件红衬衫。第二种是橙色，这是一个橙子。你还能看到哪些橙色的东西？第三种是黄色，蛋黄是黄色的。你还能看到哪些黄色的东西？第四种是绿色，我们的香蕉园是绿色的。第五种是蓝色，天空是蓝色的。第六种是靛蓝色，这些浆果是靛蓝色的。第七种是紫罗兰色，我的裙子就是这种颜色。紫罗兰色是我最喜欢的颜色！你最喜欢什么颜色？你知道彩虹的七种颜色吗？",
+      "vocabulary": [
+        {
+          "term": "rainbow",
+          "lemma": "rainbow",
+          "partOfSpeech": "noun",
+          "meaningZh": "彩虹",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "yolk",
+          "lemma": "yolk",
+          "partOfSpeech": "noun",
+          "meaningZh": "蛋黄",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "indigo",
+          "lemma": "indigo",
+          "partOfSpeech": "noun",
+          "meaningZh": "靛蓝色",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "berries",
+          "lemma": "berry",
+          "partOfSpeech": "noun",
+          "meaningZh": "浆果（复数）",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "violet",
+          "lemma": "violet",
+          "partOfSpeech": "noun",
+          "meaningZh": "紫罗兰色",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

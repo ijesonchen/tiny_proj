@@ -104,6 +104,36 @@ export interface Material {
   licenseName?: string
   licenseUrl?: string
   contentWarnings?: string[]
+  learningSupport?: LearningSupport
+}
+
+export interface VocabularyGloss {
+  term: string
+  lemma: string
+  partOfSpeech: string
+  meaningZh: string
+  selectionReason: 'outside-baseline'
+}
+
+export interface LearningSegment {
+  id: string
+  en: string
+  zh: string
+  vocabulary: VocabularyGloss[]
+}
+
+export interface LearningSupport {
+  schemaVersion: 1
+  materialId: string
+  sourcePracticeSha256: string
+  sourceLanguage: 'en'
+  supportLanguage: 'zh-CN'
+  vocabularyBaselineId: string
+  generation: {
+    method: 'offline-agent'
+    generatedAt: string
+  }
+  segments: LearningSegment[]
 }
 
 export interface SessionRecord extends SessionMetrics {
@@ -130,6 +160,7 @@ export interface AppSettings {
   reduceMotion: boolean
   speechMode: SpeechMode
   language: UiLanguage
+  showChineseSupport: boolean
   caseSensitive: boolean
   skipNonLetters: boolean
   skipPunctuation: boolean

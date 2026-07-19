@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   reduceMotion: false,
   speechMode: 'off',
   language: 'en',
+  showChineseSupport: true,
   caseSensitive: false,
   skipNonLetters: false,
   skipPunctuation: false,

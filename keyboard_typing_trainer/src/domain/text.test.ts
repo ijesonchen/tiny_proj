@@ -67,6 +67,19 @@ describe('getCompletedWordBeforeCursor', () => {
   it('does not return a partial word', () => {
     expect(getCompletedWordBeforeCursor('steady hands', 3)).toBe('')
   })
+
+  it('treats punctuation as a boundary without including it', () => {
+    expect(getCompletedWordBeforeCursor('wonders, next', 7)).toBe('wonders')
+    expect(getCompletedWordBeforeCursor('hello.', 5)).toBe('hello')
+    expect(getCompletedWordBeforeCursor('wonders, next', 8)).toBe('')
+  })
+
+  it('keeps internal apostrophes and hyphens inside a word', () => {
+    expect(getCompletedWordBeforeCursor("can't wait", 5)).toBe("can't")
+    expect(
+      getCompletedWordBeforeCursor('child-friendly text', 14),
+    ).toBe('child-friendly')
+  })
 })
 
 describe('getCharacterSpeechLabel', () => {

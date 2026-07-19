@@ -9,8 +9,10 @@ Key Trail 是面向 10-12 岁儿童的英文 US QWERTY 盲打练习 PWA。应用
 - US QWERTY 虚拟键盘、指法区域和双手 Shift 提示。
 - Chrome/Edge 目录递归导入，Firefox/其它浏览器提供目录或多文件降级。
 - UTF-8 `.txt`/`.md` 素材导入、ASCII 规范化和导入限制。
+- 完整练习导入文本；单文件支持到 5 MiB，练习页对长文本分窗显示而不截断目标。
 - Web Speech API 自动读出下一个字符，并在单词完成后读出完整单词。
 - 设置页支持英文/中文界面切换。
+- 13 篇内置材料提供离线生成并审核的中文段落辅助和重点词义。
 - Service Worker 离线应用壳与更新提示。
 - 13 篇经过许可证、署名、适龄性和校验值门禁的儿童阅读材料；当前内置文本为 CC BY 4.0，发布门禁也允许准确标注的 CC BY 3.0。
 
@@ -247,7 +249,7 @@ unzip -p key-trail.zip keyboard_typing_trainer/src/buildArchiveInfo.ts
 
 ## 添加练习内容
 
-普通用户不需要修改项目文件。打开应用的 `Library` 页面，使用 `Choose files` 或 `Choose folder` 导入本地 UTF-8 `.txt` / `.md` 文件即可。导入文本会被规范化为 ASCII 练习文本，并保存到当前浏览器的 IndexedDB，不会写入 `public/materials/`，也不会上传。
+普通用户不需要修改项目文件。打开应用的 `Library` 页面，使用 `Choose files` 或 `Choose folder` 导入本地 UTF-8 `.txt` / `.md` 文件即可。导入文本会被规范化为 ASCII 练习文本，并完整保存到当前浏览器的 IndexedDB，不会写入 `public/materials/`，也不会上传。单文件上限是 5 MiB，练习页只分窗显示长文本，不会把练习目标截断成开头一段。
 
 开发者如果要把新文本作为“内置素材”随应用发布，不能只把文件放进 `public/materials/`。内置素材必须走许可门禁：
 
@@ -259,6 +261,8 @@ unzip -p key-trail.zip keyboard_typing_trainer/src/buildArchiveInfo.ts
 
 详细步骤见 [`docs/materials-guide.md`](docs/materials-guide.md)。
 
+后续问题和中英文对照调研见 [`docs/follow-up-issues-and-bilingual-reading.md`](docs/follow-up-issues-and-bilingual-reading.md)。
+
 ## 项目结构
 
 ```text
@@ -269,7 +273,7 @@ src/components/   可复用界面组件
 src/pages/        首页、课程、练习、结果、进度、设置
 public/materials/ 独立许可的源快照、练习文本和 manifest
 scripts/          素材发布门禁
-docs/             产品需求、技术架构和素材维护指南
+docs/             产品需求、技术架构、素材维护指南和后续调研记录
 ```
 
 ## 内容许可

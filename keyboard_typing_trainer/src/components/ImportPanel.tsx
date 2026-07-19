@@ -172,6 +172,10 @@ export function ImportPanel() {
           <div>
             <strong>{text.importPanel.readyToAdd(preview.acceptedFiles)}</strong>
             <p>
+              {text.importPanel.completeContent(
+                preview.totalBytes,
+                preview.totalCharacters,
+              )}{' '}
               {text.importPanel.cleaned(
                 preview.replacements,
                 preview.removedCharacters,

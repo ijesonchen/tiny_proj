@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-holidays-with-grandmother",
+  "sourcePracticeSha256": "50b8631f5b55f35390aa192a9ff894a1744369402dff9884ad2833fe9a681a58",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "The next day, the children's father drove back to the city leaving them with Nyar-Kanyada.",
+      "zh": "第二天，孩子们的父亲开车返回城市，把他们留在尼亚尔-坎亚达身边。",
+      "vocabulary": []
+    },
+    {
+      "id": "s2",
+      "en": "Odongo and Apiyo helped their grandmother with household chores. They fetched water and firewood. They collected eggs from the chickens and picked greens from the garden.",
+      "zh": "奥东戈和阿皮约帮祖母做家务。他们打水、捡柴，从鸡窝收鸡蛋，还从菜园采摘青菜。",
+      "vocabulary": [
+        {
+          "term": "household",
+          "lemma": "household",
+          "partOfSpeech": "adjective",
+          "meaningZh": "家庭的；家务的",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "firewood",
+          "lemma": "firewood",
+          "partOfSpeech": "noun",
+          "meaningZh": "柴火",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "en": "Nyar-Kanyada taught her grandchildren to make soft ugali to eat with stew. She showed them how to make coconut rice to eat with roast fish.",
+      "zh": "尼亚尔-坎亚达教孙辈们做柔软的乌伽黎，配炖菜吃。她还教他们做椰香米饭，配烤鱼吃。",
+      "vocabulary": [
+        {
+          "term": "grandchildren",
+          "lemma": "grandchild",
+          "partOfSpeech": "noun",
+          "meaningZh": "孙辈；外孙辈",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "ugali",
+          "lemma": "ugali",
+          "partOfSpeech": "noun",
+          "meaningZh": "乌伽黎，一种玉米糊主食",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "stew",
+          "lemma": "stew",
+          "partOfSpeech": "noun",
+          "meaningZh": "炖菜",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "coconut",
+          "lemma": "coconut",
+          "partOfSpeech": "noun",
+          "meaningZh": "椰子",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "en": "One morning, Odongo took his grandmother's cows to graze. They ran onto a neighbour's farm. The farmer was angry with Odongo. He threatened to keep the cows for eating his crops. After that day, the boy made sure that the cows did not get into trouble again.",
+      "zh": "一天早晨，奥东戈带祖母的牛去吃草。牛跑进了邻居的农场，农夫很生气，威胁说要扣下这些吃了庄稼的牛。从那天起，男孩保证不再让牛惹麻烦。",
+      "vocabulary": [
+        {
+          "term": "graze",
+          "lemma": "graze",
+          "partOfSpeech": "verb",
+          "meaningZh": "吃草；放牧",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "threatened",
+          "lemma": "threaten",
+          "partOfSpeech": "verb",
+          "meaningZh": "威胁",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "crops",
+          "lemma": "crop",
+          "partOfSpeech": "noun",
+          "meaningZh": "庄稼；农作物",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "en": "On another day, the children went to the marketplace with Nyar-Kanyada. She had a stall selling vegetables, sugar and soap. Apiyo liked to tell customers the price of items. Odongo would pack the items that customers bought.",
+      "zh": "另一天，孩子们和尼亚尔-坎亚达去了集市。她有一个摊位，出售蔬菜、糖和肥皂。阿皮约喜欢告诉顾客商品价格，奥东戈则把顾客买的东西打包。",
+      "vocabulary": [
+        {
+          "term": "marketplace",
+          "lemma": "marketplace",
+          "partOfSpeech": "noun",
+          "meaningZh": "集市；市场",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "stall",
+          "lemma": "stall",
+          "partOfSpeech": "noun",
+          "meaningZh": "摊位",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "customers",
+          "lemma": "customer",
+          "partOfSpeech": "noun",
+          "meaningZh": "顾客（复数）",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "en": "At the end of the day they drank chai tea together. They helped grandmother to count the money she earned. But too soon the holidays were over and the children had to go back to the city.",
+      "zh": "一天结束时，他们一起喝奶茶，还帮祖母数当天赚的钱。但假期很快结束，孩子们不得不回城里。",
+      "vocabulary": [
+        {
+          "term": "chai",
+          "lemma": "chai",
+          "partOfSpeech": "noun",
+          "meaningZh": "茶；奶茶",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "earned",
+          "lemma": "earn",
+          "partOfSpeech": "verb",
+          "meaningZh": "赚得",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "en": "Nyar-Kanyada gave Odongo a cap and Apiyo a sweater. She packed food for their journey. When their father came to fetch them, they did not want to leave. The children begged Nyar-Kanyada to go with them to the city.",
+      "zh": "尼亚尔-坎亚达送给奥东戈一顶帽子，送给阿皮约一件毛衣，还为旅程装好了食物。父亲来接他们时，他们不想离开。孩子们请求祖母和他们一起去城市。",
+      "vocabulary": [
+        {
+          "term": "journey",
+          "lemma": "journey",
+          "partOfSpeech": "noun",
+          "meaningZh": "旅程",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "begged",
+          "lemma": "beg",
+          "partOfSpeech": "verb",
+          "meaningZh": "恳求；请求",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "en": "She smiled and said, \"I am too old for the city. I will be waiting for you to come to my village again.\" Odongo and Apiyo both hugged her tightly and said goodbye.",
+      "zh": "她笑着说：“我年纪太大，不适合去城市。我会在这里等你们再来村庄。”奥东戈和阿皮约紧紧拥抱她，向她告别。",
+      "vocabulary": [
+        {
+          "term": "hugged",
+          "lemma": "hug",
+          "partOfSpeech": "verb",
+          "meaningZh": "拥抱",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "tightly",
+          "lemma": "tightly",
+          "partOfSpeech": "adverb",
+          "meaningZh": "紧紧地",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "en": "When Odongo and Apiyo went back to school they told their friends about life in the village. Some children felt that life in the city was good. Others felt that the village was better. But most of all, everyone agreed that Odongo and Apiyo had a wonderful grandmother!",
+      "zh": "奥东戈和阿皮约回到学校后，向朋友们讲述村庄生活。有些孩子觉得城市生活很好，另一些觉得村庄更好。但最重要的是，大家都认为奥东戈和阿皮约有一位很棒的祖母！",
+      "vocabulary": [
+        {
+          "term": "agreed",
+          "lemma": "agree",
+          "partOfSpeech": "verb",
+          "meaningZh": "同意；一致认为",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

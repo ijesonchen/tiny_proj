@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-a-tiny-seed",
+  "sourcePracticeSha256": "67b1746d1d2a4ffbc2e5d5ccaf972964734d9e6d19a57f9f7e53672c9850a8ab",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "Wangari was a clever child and couldn't wait to go to school. But her mother and father wanted her to stay and help them at home. When she was seven years old, her big brother persuaded her parents to let her go to school.",
+      "zh": "旺加里是个聪明的孩子，她迫不及待地想去上学。但是父母希望她留在家里帮忙。她七岁时，哥哥说服父母让她去上学。",
+      "vocabulary": [
+        {
+          "term": "persuaded",
+          "lemma": "persuade",
+          "partOfSpeech": "verb",
+          "meaningZh": "说服",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "en": "She liked to learn! Wangari learnt more and more with every book she read. She did so well at school that she was invited to study in the United States of America. Wangari was excited! She wanted to know more about the world.",
+      "zh": "她喜欢学习！每读一本书，旺加里就学到更多知识。她在学校表现得非常出色，因此受邀到美国学习。旺加里很兴奋，她想进一步了解这个世界。",
+      "vocabulary": [
+        {
+          "term": "invited",
+          "lemma": "invite",
+          "partOfSpeech": "verb",
+          "meaningZh": "邀请",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "en": "At the American university Wangari learnt many new things. She studied plants and how they grow. And she remembered how she grew: playing games with her brothers in the shade of the trees in the beautiful Kenyan forests.",
+      "zh": "在美国的大学里，旺加里学到了许多新知识。她研究植物以及植物如何生长。她也想起了自己的成长经历：和兄弟们在肯尼亚美丽森林的树荫下玩耍。",
+      "vocabulary": [
+        {
+          "term": "university",
+          "lemma": "university",
+          "partOfSpeech": "noun",
+          "meaningZh": "大学",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "shade",
+          "lemma": "shade",
+          "partOfSpeech": "noun",
+          "meaningZh": "树荫；阴凉处",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "forests",
+          "lemma": "forest",
+          "partOfSpeech": "noun",
+          "meaningZh": "森林（复数）",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "en": "The more she learnt, the more she realised that she loved the people of Kenya. She wanted them to be happy and free. When she had finished her studies, she returned to Kenya. But her country had changed. Huge farms stretched across the land. Women had no wood to make cooking fires. The people were poor and the children were hungry.",
+      "zh": "学得越多，她越意识到自己热爱肯尼亚人民。她希望他们幸福而自由。完成学业后，她回到肯尼亚，却发现国家已经改变：巨大的农场横跨大地，妇女没有木柴生火做饭，人们贫困，孩子们挨饿。",
+      "vocabulary": [
+        {
+          "term": "realised",
+          "lemma": "realise",
+          "partOfSpeech": "verb",
+          "meaningZh": "意识到",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "stretched",
+          "lemma": "stretch",
+          "partOfSpeech": "verb",
+          "meaningZh": "延伸；横跨",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "poor",
+          "lemma": "poor",
+          "partOfSpeech": "adjective",
+          "meaningZh": "贫困的",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "en": "Wangari knew what to do. She taught the women how to plant trees from seeds. The women sold the trees and used the money to look after their families. As time passed, the new trees grew into forests, and the rivers started flowing again. Wangari's message spread across Africa. Today, millions of trees have grown from Wangari's seeds.",
+      "zh": "旺加里知道该怎么做。她教妇女们用种子种树。妇女们出售树苗，用赚来的钱照顾家庭。随着时间推移，新树长成森林，河流重新流淌。旺加里的理念传遍非洲。今天，已有数百万棵树由她的种子长成。",
+      "vocabulary": [
+        {
+          "term": "seeds",
+          "lemma": "seed",
+          "partOfSpeech": "noun",
+          "meaningZh": "种子（复数）",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "flowing",
+          "lemma": "flow",
+          "partOfSpeech": "verb",
+          "meaningZh": "流淌",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "spread",
+          "lemma": "spread",
+          "partOfSpeech": "verb",
+          "meaningZh": "传播；扩散",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "millions",
+          "lemma": "million",
+          "partOfSpeech": "noun",
+          "meaningZh": "数百万",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "en": "Wangari had worked hard. People all over the world took notice, and gave her a famous prize. It is called the Nobel Peace Prize, and she was the first African woman ever to receive it. Wangari died in 2011, but we can think of her every time we see a beautiful tree.",
+      "zh": "旺加里一直努力工作。全世界的人注意到了她，并授予她一个著名奖项——诺贝尔和平奖。她是第一位获得该奖的非洲女性。旺加里于 2011 年去世，但每当我们看见一棵美丽的树时，都可以想起她。",
+      "vocabulary": [
+        {
+          "term": "prize",
+          "lemma": "prize",
+          "partOfSpeech": "noun",
+          "meaningZh": "奖项；奖品",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "receive",
+          "lemma": "receive",
+          "partOfSpeech": "verb",
+          "meaningZh": "收到；获得",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

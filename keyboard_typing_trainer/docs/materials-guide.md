@@ -14,6 +14,8 @@
 
 导入文本会经过 ASCII 规范化：常见弯引号、破折号等会转换为 ASCII；非 ASCII 字符会被替换为空格。导入材料不会上传，也不会进入 Git 仓库。
 
+单文件上限为 5 MiB，单次总量上限为 20 MiB。应用会保存并练习完整的规范化文本，不再静默截取开头部分；练习页只对显示内容分窗，以避免大文件产生过多 DOM 节点。导入预览会显示完整读取的字节数和规范化后的练习字符数。
+
 ## 开发者：添加内置素材
 
 内置素材会随应用包分发，因此必须有来源、许可证、署名和适龄审核记录。不能只把 `.txt` 文件放进 `public/materials/`。
@@ -24,6 +26,8 @@
 public/materials/
   children/open-readers/<practice-file>.txt
   source/children/open-readers/<source-file>.txt
+  support/zh-CN/<practice-file>.json
+  source/vocabulary/cn-primary-grade-6-approx-v1.json
   manifest.json
   CONTENT_LICENSES.md
   source/LICENSE_EVIDENCE.md
@@ -49,6 +53,9 @@ public/materials/
 - `wordCount`：练习文本词数。
 - `contentWarnings`：适龄提示，可为空数组。
 - `reviewedBy`：至少两个独立 reviewer 标识。
+- `learningSupport`：中文辅助 sidecar 的路径、SHA-256、许可证、离线生成方式和审核记录。
+
+中文辅助 JSON 按英文段落保存 `en`、`zh` 和超出基线的重点词。所有 `en` 段落必须能完整重建练习文本；中文和词义只用于显示，不进入输入目标、统计、TTS 或报告。
 
 ### 许可证要求
 
@@ -68,16 +75,18 @@ public/materials/
 2. 更新 `manifest.json`。
 3. 更新 `CONTENT_LICENSES.md`。
 4. 更新 `source/LICENSE_EVIDENCE.md`。
-5. 运行：
+5. 如有中文辅助，运行 `npx tsx scripts/update-learning-support-manifest.ts` 更新 sidecar hash。sidecar 内容 hash 改变时，脚本会清空旧 reviewer 并把状态改为 `pending`。
+6. 对 `pending` 的中文译文和重点词执行至少两个独立 reviewer 的准确性、适龄性和上下文审核；审核通过后记录 reviewer 并改为 `approved`。
+7. 运行：
 
 ```bash
 npm run validate:materials
 ```
 
-6. 通过后再运行：
+8. 通过后再运行：
 
 ```bash
 npm run build
 ```
 
-如果许可证 URL、SHA-256、词数、ASCII 内容、reviewer 数量或 orphan 文件不匹配，素材门禁会失败。
+如果许可证 URL、SHA-256、词数、ASCII 内容、中文段落重建、重点词基线、reviewer 数量或 orphan 文件不匹配，素材门禁会失败。

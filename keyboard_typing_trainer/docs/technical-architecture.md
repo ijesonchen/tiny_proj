@@ -17,6 +17,7 @@ flowchart TB
         STATS["统计与奖励计算"]
         REPORT["Markdown 报告生成"]
         COURSE["课程与解锁规则"]
+        SUPPORT["双语 segment 对齐"]
     end
 
     subgraph ADAPTERS["浏览器适配层"]
@@ -29,6 +30,7 @@ flowchart TB
 
     subgraph LOCAL["本地数据"]
         BUILTIN["内置课程与许可素材"]
+        SIDECAR["中文辅助 sidecar 与词汇基线"]
         IDB["IndexedDB"]
         CACHE["Cache Storage"]
     end
@@ -41,6 +43,8 @@ flowchart TB
     DOMAIN --> STORAGE
     STORAGE --> IDB
     BUILTIN --> COURSE
+    SIDECAR --> SUPPORT
+    SUPPORT --> PRACTICE
     PWA --> CACHE
 ```
 
@@ -163,20 +167,25 @@ type PracticeAction =
 
 ```mermaid
 flowchart LR
-    KEY["keydown"] -->|"event.code"| HINT["物理键与指法提示"]
-    KEY -->|"Backspace / Escape"| CONTROL["练习控制"]
-    BEFORE["beforeinput"] --> FILTER["拒绝粘贴、拖放和组合中输入"]
-    INPUT["input"] -->|"提交字符"| ENGINE["练习状态机"]
-    COMP["compositionstart/end"] --> GUARD["组合输入保护"]
+    KEY["keydown"] --> COMPOSING{"IME composing?"}
+    COMPOSING -->|"是"| IGNORE["允许 IME 生命周期完成"]
+    COMPOSING -->|"否，ASCII 字符"| ENGINE["练习状态机"]
+    COMPOSING -->|"控制键"| CONTROL["Backspace / Escape"]
+    KEY -->|"event.code"| HINT["物理键与指法提示"]
+    BEFORE["beforeinput"] --> FILTER["拒绝粘贴和拖放"]
+    INPUT["input fallback"] --> ENGINE
+    COMP["compositionstart/end"] --> GUARD["忽略组合提交并清空隐藏输入"]
 ```
 
 * 页面使用屏幕内可聚焦但视觉弱化的 `<textarea>` 接收输入。
 
-* `input/beforeinput` 是字符提交来源；`keydown` 不直接计分。
+* 普通 ASCII 字符由 `keydown` 直接提交，避免残留 IME 状态阻断英文输入；`input` 只作为非键盘字符提交的降级路径。
 
 * `KeyboardEvent.code` 只用于 US QWERTY 物理键和指法映射。
 
-* `isComposing`、`event.repeat`、粘贴和拖放输入被拒绝或忽略。
+* `isComposing` 和 key code `229` 被忽略但不阻断组合事件链；普通 ASCII `keydown`、`focus` 和 `blur` 会清理残留 guard。
+
+* `event.repeat`、粘贴和拖放输入被拒绝或忽略。
 
 * 练习页面不劫持浏览器和系统快捷键。
 
@@ -287,11 +296,13 @@ erDiagram
 ```text
 public/materials/
   children/
-    public-domain-stories/
     open-readers/
-  advanced/
-    speeches/
-    essays/
+  source/
+    children/open-readers/
+    vocabulary/
+      cn-primary-grade-6-approx-v1.json
+  support/
+    zh-CN/
   manifest.json
   CONTENT_LICENSES.md
 ```
@@ -322,16 +333,33 @@ type MaterialManifestEntry = {
   reviewedBy: string[];
   reviewStatus: "approved";
   relativePath: string;
+  learningSupport?: {
+    language: "zh-CN";
+    relativePath: string;
+    sha256: string;
+    vocabularyBaselineId: "cn-primary-grade-6-approx-v1";
+    licenseName: string;
+    licenseUrl: string;
+    attribution: string;
+    generatedBy: "offline-agent";
+    generatedAt: string;
+    reviewedBy: string[];
+    reviewStatus: "approved";
+  };
 };
 ```
 
-* 构建前脚本拒绝未知许可证、重复 ID、空文本、校验值不匹配或未审核素材。
+* 构建前脚本拒绝未知许可证、重复 ID、空文本、校验值不匹配、未审核素材或未审核学习辅助。
 
 * 项目代码许可证与素材许可证分开；`CONTENT_LICENSES.md` 可离线访问。
 
 * CC BY 3.0 和 CC BY 4.0 必须保留准确版本号、官方许可证 URL、署名文本和改编说明；这些信息随 `manifest.json`、`CONTENT_LICENSES.md` 和素材详情分发，不写入实际练习文本。
 
 * 不把素材原始 HTML 或 Markdown 渲染为 HTML。
+
+* 中文 sidecar 与对应英文练习文件分别计算 SHA-256；sidecar 的英文 segment 必须能完整重建练习文本。
+
+* 重点词必须存在于对应英文 segment，且 lemma 不在指定词汇基线内；基线仅用于候选筛选，译文和词义仍需上下文审核。
 
 ### 7.3 导入流水线
 
@@ -352,6 +380,31 @@ flowchart LR
 
 * Worker 输出统一结构 `{ relativePath, title, normalizedText, warnings }`。
 
+* 单文件最多 5 MiB，单次导入最多 20 MiB；通过限制后的文件使用 `File.text()` 完整读取，不做静默截断。
+
+* 导入预览同时显示读取字节数和规范化后的字符数；确认后完整 `normalizedText` 写入 IndexedDB。
+
+### 7.4 完整 target 与双语辅助
+
+```mermaid
+flowchart LR
+    EN["英文练习文本"] --> NORMALIZE["ASCII 规范化与跳过规则"]
+    JSON["中文 sidecar segments"] --> ALIGN["按相同规则生成 segment ranges"]
+    NORMALIZE --> TARGET["完整 practice target"]
+    ALIGN --> MATCH{"与完整 target 一致?"}
+    TARGET --> MATCH
+    MATCH -->|"是"| UI["英文窗口 + 当前段落中文 + 重点词"]
+    MATCH -->|"否"| FALLBACK["仅显示完整英文 target"]
+```
+
+* 状态机持有完整 target，不按字符数截断。
+
+* `PracticeText` 只渲染 cursor 附近固定窗口：窗口 1200 字符、步长 800、前文上下文 200 字符。
+
+* 中文译文和重点词只用于显示，不进入 target、cursor、准确率、TTS 英文提示或报告。
+
+* sidecar 加载后以 Web Crypto 重算 SHA-256；字节校验、结构校验或对齐失败时降级为纯英文练习，不阻断内置素材。
+
 ## 8. TTS 适配
 
 ```ts
@@ -367,11 +420,17 @@ interface SpeechAdapter {
 
 * 监听 `voiceschanged`；没有英文 voice 时禁用朗读并显示提示。
 
-* `speechMode: "automatic"` 时，练习页进入 ready/running 状态后朗读下一个字符；cursor 推进到空格或文本末尾时先朗读刚完成的完整单词，再朗读下一个字符。
+* `speechMode: "automatic"` 时，练习页进入 ready/running 状态后朗读下一个字符；cursor 到达空格、标点或文本末尾时朗读刚完成的完整单词。
 
 * `manual` 和 `delayed-error` 保留为历史设置兼容值，当前 UI 不再暴露手动朗读按钮。
 
-* 每次 `speak()` 前调用 `cancel()`，新的提示序列会取消旧序列；页面暂停、离开或关闭朗读时取消队列。
+* 字符提示使用 140 ms debounce 和 latest-wins 合并；快速输入时丢弃过时字符提示。
+
+* 完整单词优先于字符：可以取消旧字符，但后续字符不会取消正在播放的完整单词；多个待播单词使用 FIFO 队列，全部完成后再朗读最新字符。
+
+* 练习结果先持久化；启用 TTS 时，结果页跳转等待完整单词队列结束，防止组件卸载取消最后一个单词。
+
+* `cancel()` 同时结束当前 utterance 对应的 Promise，避免浏览器取消时不回调导致队列停滞；页面暂停、离开或关闭朗读时清空队列。
 
 * TTS 失败不改变练习状态，不计入错误。
 
@@ -399,7 +458,7 @@ interface SpeechAdapter {
 
 * 转义标题和路径中的竖线、反引号和换行。
 
-* 默认不包含姓名、完整原文或导入文本内容。
+* 默认不包含姓名、完整原文、导入文本内容、中文译文或重点词。
 
 * `showSaveFilePicker()` 只作为 Chrome 增强，不是必须路径。
 
@@ -427,8 +486,9 @@ interface SpeechAdapter {
 | 单个导入文件        | ≤ 5 MB         |
 | 单次导入总量        | ≤ 20 MB        |
 | 单次文件数         | ≤ 200          |
+| 练习文本 DOM 窗口    | ≤ 约 1202 个 span |
 
-路由按页面懒加载；不引入大型动画、图表或音频依赖。
+路由按页面懒加载；不引入大型动画、图表或音频依赖。1 MiB 文本完整保存在练习状态中，但 UI 只渲染 cursor 附近窗口。
 
 ## 13. 测试策略
 
@@ -443,6 +503,8 @@ interface SpeechAdapter {
 * ASCII 规范化、文件限制、报告转义和 manifest 校验。
 
 * 时间和日期通过依赖注入，避免不稳定测试。
+
+* 标点单词边界、撇号/连字符、双语 segment 对齐和 1 MiB 窗口化渲染。
 
 ### 13.2 组件测试
 
@@ -460,6 +522,8 @@ interface SpeechAdapter {
 | -------- | ------------------------------------- |
 | Chromium | 完整课程、目录导入、IndexedDB 持久化、报告、离线启动       |
 | Firefox  | 核心练习、`webkitdirectory`/多文件降级、报告、刷新持久化 |
+
+自动化补充覆盖：1 MiB 文件完整导入、IME 缺失 `compositionend` 后恢复、标点前单词朗读、完整单词 FIFO 与末词跳转、sidecar hash fail-closed、中文辅助显示。
 
 人工矩阵覆盖：Windows/macOS 系统 voice、真实 US QWERTY、Caps Lock、IME 开启、PWA 安装、离线、200% 缩放和减少动画。
 

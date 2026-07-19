@@ -6,6 +6,13 @@ export interface SpeechAdapter {
 }
 
 class BrowserSpeechAdapter implements SpeechAdapter {
+  private active:
+    | {
+        utterance: SpeechSynthesisUtterance
+        resolve: () => void
+      }
+    | undefined
+
   isAvailable(): boolean {
     return (
       typeof window !== 'undefined' &&
@@ -40,6 +47,7 @@ class BrowserSpeechAdapter implements SpeechAdapter {
       }
       this.cancel()
       const utterance = new SpeechSynthesisUtterance(text)
+      this.active = { utterance, resolve }
       utterance.rate = rate
       utterance.lang = 'en-US'
       const voice = this.getEnglishVoices()[0]
@@ -47,16 +55,29 @@ class BrowserSpeechAdapter implements SpeechAdapter {
         utterance.voice = voice
         utterance.lang = voice.lang
       }
-      utterance.onend = () => resolve()
-      utterance.onerror = () => reject(new Error('Speech playback failed.'))
+      utterance.onend = () => {
+        if (this.active?.utterance === utterance) {
+          this.active = undefined
+          resolve()
+        }
+      }
+      utterance.onerror = () => {
+        if (this.active?.utterance === utterance) {
+          this.active = undefined
+          reject(new Error('Speech playback failed.'))
+        }
+      }
       window.speechSynthesis.speak(utterance)
     })
   }
 
   cancel(): void {
+    const active = this.active
+    this.active = undefined
     if (this.isAvailable()) {
       window.speechSynthesis.cancel()
     }
+    active?.resolve()
   }
 }
 

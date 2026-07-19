@@ -23,6 +23,17 @@ and `manifest.json`. They are not inserted into the child-facing practice text.
 If a material pack or individual text is exported later, the matching license
 record must be exported with it.
 
+Chinese translations and vocabulary notes in `support/zh-CN/` were generated
+offline by Key Trail contributors as learning aids. They are adaptations of the
+corresponding CC BY 4.0 texts and are distributed under the same license. Each
+support file is bound to the English practice SHA-256 and has its own checksum,
+generation metadata, and review record in `manifest.json`.
+
+The vocabulary-selection baseline in `source/vocabulary/` is a
+project-maintained approximation based primarily on the Ministry of Education
+2022 Level 2 vocabulary list. It is reference metadata, not an official
+Shanghai Education Commission vocabulary list.
+
 ## Attributions
 
 - **I Enjoy Doing**: Ursula Nafula; illustrations in the source edition by Wiehan de Jager; © African Storybook Initiative; CC BY 4.0.

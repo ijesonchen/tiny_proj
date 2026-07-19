@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-i-enjoy-doing",
+  "sourcePracticeSha256": "fa78ade4b05dafb9ab78b5191ba4209f979c7ad64ac76221fedcedb9c6e42d76",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "I enjoy skipping with my friend. I enjoy writing letters on the board. I enjoy reading books with pictures. I enjoy eating different fruit. I enjoy helping at home. I enjoy listening to my mother's stories. I enjoy sleeping on a big bed. I enjoy doing these things. What do you enjoy doing?",
+      "zh": "我喜欢和朋友一起跳绳。我喜欢在黑板上写字母。我喜欢读带图画的书。我喜欢吃不同的水果。我喜欢在家帮忙。我喜欢听妈妈讲故事。我喜欢睡在一张大床上。我喜欢做这些事情。你喜欢做什么？",
+      "vocabulary": [
+        {
+          "term": "enjoy",
+          "lemma": "enjoy",
+          "partOfSpeech": "verb",
+          "meaningZh": "喜欢；享受",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "skipping",
+          "lemma": "skip",
+          "partOfSpeech": "verb",
+          "meaningZh": "跳绳；跳跃",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

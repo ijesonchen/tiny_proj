@@ -111,20 +111,44 @@ export function getCompletedWordBeforeCursor(
   if (
     completedIndex < 0 ||
     completedIndex >= text.length ||
-    text[completedIndex] === ' '
+    !isAsciiLetterOrDigit(text[completedIndex])
   ) {
     return ''
   }
 
-  if (cursor < text.length && text[cursor] !== ' ') {
+  if (
+    cursor < text.length &&
+    (isAsciiLetterOrDigit(text[cursor]) ||
+      isInternalWordConnector(text, cursor))
+  ) {
     return ''
   }
 
   let start = completedIndex
-  while (start > 0 && text[start - 1] !== ' ') {
-    start -= 1
+  while (start > 0) {
+    const previousIndex = start - 1
+    if (
+      isAsciiLetterOrDigit(text[previousIndex]) ||
+      isInternalWordConnector(text, previousIndex)
+    ) {
+      start = previousIndex
+    } else {
+      break
+    }
   }
   return text.slice(start, cursor)
+}
+
+function isAsciiLetterOrDigit(character: string | undefined): boolean {
+  return character !== undefined && /[A-Za-z0-9]/.test(character)
+}
+
+function isInternalWordConnector(text: string, index: number): boolean {
+  return (
+    (text[index] === "'" || text[index] === '-') &&
+    isAsciiLetterOrDigit(text[index - 1]) &&
+    isAsciiLetterOrDigit(text[index + 1])
+  )
 }
 
 const CHARACTER_SPEECH_LABELS: Record<string, string> = {

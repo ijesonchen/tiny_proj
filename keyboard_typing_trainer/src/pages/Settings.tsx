@@ -140,6 +140,14 @@ export default function Settings() {
             description={text.settings.languageDescription}
             onChange={(language) => patchSettings({ language })}
           />
+          <SettingToggle
+            checked={settings.showChineseSupport}
+            label={text.settings.chineseSupportLabel}
+            description={text.settings.chineseSupportDescription}
+            onChange={(showChineseSupport) =>
+              patchSettings({ showChineseSupport })
+            }
+          />
         </section>
 
         <section className="settings-card">

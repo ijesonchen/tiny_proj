@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "materialId": "children-khalai-talks-to-plants",
+  "sourcePracticeSha256": "ddf63c8a4136b00a0ecd878e764271604a4d047377d203d41c8c4019139c6128",
+  "sourceLanguage": "en",
+  "supportLanguage": "zh-CN",
+  "vocabularyBaselineId": "cn-primary-grade-6-approx-v1",
+  "generation": {
+    "method": "offline-agent",
+    "generatedAt": "2026-07-19"
+  },
+  "segments": [
+    {
+      "id": "s1",
+      "en": "This is Khalai. She is seven years old. Her name means \"the good one\" in her language, Lubukusu. Khalai wakes up and talks to the orange tree. \"Please, orange tree, grow big and give us lots of ripe oranges.\" Khalai walks to school. On the way she talks to the grass. \"Please, grass, grow greener and don't dry up.\" Khalai passes wild flowers. \"Please, flowers, keep blooming so I can put you in my hair.\" At school, Khalai talks to the tree in the middle of the compound. \"Please, tree, put out big branches so we can read under your shade.\" Khalai talks to the hedge around her school. \"Please grow strong and stop bad people from coming in.\" When Khalai returns home from school, she visits the orange tree. \"Are your oranges ripe yet?\" asks Khalai. \"The oranges are still green,\" sighs Khalai. \"I will see you tomorrow, orange tree,\" says Khalai. \"Perhaps then you will have a ripe orange for me!\"",
+      "zh": "这是卡莱，她七岁了。在她的卢布库苏语中，她的名字意为“善良的人”。卡莱醒来后会对橙子树说：“橙子树，请快快长大，给我们许多成熟的橙子。”去学校的路上，她对小草说：“小草，请长得更绿，不要枯萎。”经过野花时，她说：“花儿，请继续开放，让我能把你们戴在头发上。”在学校，她请院子中央的树长出大树枝，好让大家在树荫下读书；她也请学校周围的树篱长得结实，挡住坏人。放学回家后，卡莱又去看橙子树。橙子还没有成熟，她叹了口气，说：“明天见，也许到时你会有一个成熟的橙子给我！”",
+      "vocabulary": [
+        {
+          "term": "ripe",
+          "lemma": "ripe",
+          "partOfSpeech": "adjective",
+          "meaningZh": "成熟的",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "blooming",
+          "lemma": "bloom",
+          "partOfSpeech": "verb",
+          "meaningZh": "开花；盛开",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "compound",
+          "lemma": "compound",
+          "partOfSpeech": "noun",
+          "meaningZh": "院子；场地",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "shade",
+          "lemma": "shade",
+          "partOfSpeech": "noun",
+          "meaningZh": "树荫；阴凉处",
+          "selectionReason": "outside-baseline"
+        },
+        {
+          "term": "hedge",
+          "lemma": "hedge",
+          "partOfSpeech": "noun",
+          "meaningZh": "树篱",
+          "selectionReason": "outside-baseline"
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,58 @@ import { expect, test, type Page } from '@playwright/test'
 const typingInput = (page: Page) =>
   page.locator('textarea.typing-input-capture')
 
+async function installSpeechRecorder(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.speechSynthesis, 'getVoices', {
+      configurable: true,
+      value: () => [],
+    })
+    Object.defineProperty(window.speechSynthesis, 'cancel', {
+      configurable: true,
+      value: () => undefined,
+    })
+    Object.defineProperty(window.speechSynthesis, 'speak', {
+      configurable: true,
+      value: (utterance: SpeechSynthesisUtterance) => {
+        const spoken = JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+        ) as string[]
+        const rates = JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech-rates') ?? '[]',
+        ) as number[]
+        sessionStorage.setItem(
+          'key-trail-test-speech',
+          JSON.stringify([...spoken, utterance.text]),
+        )
+        sessionStorage.setItem(
+          'key-trail-test-speech-rates',
+          JSON.stringify([...rates, utterance.rate]),
+        )
+        window.setTimeout(
+          () => utterance.onend?.({} as SpeechSynthesisEvent),
+          0,
+        )
+      },
+    })
+  })
+}
+
+const spokenPrompts = (page: Page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(
+        sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+      ) as string[],
+  )
+
+const spokenRates = (page: Page) =>
+  page.evaluate(
+    () =>
+      JSON.parse(
+        sessionStorage.getItem('key-trail-test-speech-rates') ?? '[]',
+      ) as number[],
+  )
+
 test('shows runtime build and revision information', async ({ page }) => {
   await page.goto('/')
   await expect(
@@ -76,6 +128,24 @@ test('persists accessibility and speech settings locally', async ({ page }) => {
   await expect(speech).toBeChecked()
   await expect(reducedMotion).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
+})
+
+test('tests speech from settings with the typing prompt flow', async ({
+  page,
+}) => {
+  await installSpeechRecorder(page)
+  await page.goto('/settings')
+
+  await page.getByRole('button', { name: 'Test speech' }).click()
+
+  await expect.poll(() => spokenPrompts(page)).toEqual(['trail', 't'])
+  await expect.poll(() => spokenRates(page)).toHaveLength(2)
+  const rates = await spokenRates(page)
+  expect(rates[0]).toBeCloseTo(0.95)
+  expect(rates[1]).toBeCloseTo(0.8)
+  await expect(
+    page.getByText('Speech test finished. You should have heard "trail".'),
+  ).toBeVisible()
 })
 
 test('switches the interface language between English and Chinese', async ({
@@ -406,30 +476,7 @@ test('keeps the current character visible in a narrow long-text view', async ({
 })
 
 test('reads the word before typing and can also prompt characters', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window.speechSynthesis, 'getVoices', {
-      configurable: true,
-      value: () => [],
-    })
-    Object.defineProperty(window.speechSynthesis, 'cancel', {
-      configurable: true,
-      value: () => undefined,
-    })
-    Object.defineProperty(window.speechSynthesis, 'speak', {
-      configurable: true,
-      value: (utterance: SpeechSynthesisUtterance) => {
-        const spoken = JSON.parse(
-          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
-        ) as string[]
-        spoken.push(utterance.text)
-        sessionStorage.setItem('key-trail-test-speech', JSON.stringify(spoken))
-        window.setTimeout(
-          () => utterance.onend?.({} as SpeechSynthesisEvent),
-          0,
-        )
-      },
-    })
-  })
+  await installSpeechRecorder(page)
   await page.goto('/settings')
   await page
     .getByRole('checkbox', { name: /Enable automatic speech/ })
@@ -438,56 +485,18 @@ test('reads the word before typing and can also prompt characters', async ({ pag
   await expect(typingInput(page)).toBeFocused()
   await expect(page.getByText('Auto speech on')).toBeVisible()
 
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        JSON.parse(
-          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
-        ) as string[],
-      ),
-    )
-    .toContain('asdf')
+  await page.waitForTimeout(180)
+  expect(await spokenPrompts(page)).toEqual([])
+
+  await page.locator('.typing-surface').click()
+  await expect.poll(() => spokenPrompts(page)).toContain('asdf')
 
   await page.keyboard.type('a')
-
-  await expect
-    .poll(() =>
-      page.evaluate(() =>
-        JSON.parse(
-          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
-        ) as string[],
-      ),
-    )
-    .toContain('s')
+  await expect.poll(() => spokenPrompts(page)).toContain('s')
 })
 
 test('can read words without reading individual characters', async ({ page }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window.speechSynthesis, 'getVoices', {
-      configurable: true,
-      value: () => [],
-    })
-    Object.defineProperty(window.speechSynthesis, 'cancel', {
-      configurable: true,
-      value: () => undefined,
-    })
-    Object.defineProperty(window.speechSynthesis, 'speak', {
-      configurable: true,
-      value: (utterance: SpeechSynthesisUtterance) => {
-        const spoken = JSON.parse(
-          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
-        ) as string[]
-        sessionStorage.setItem(
-          'key-trail-test-speech',
-          JSON.stringify([...spoken, utterance.text]),
-        )
-        window.setTimeout(
-          () => utterance.onend?.({} as SpeechSynthesisEvent),
-          0,
-        )
-      },
-    })
-  })
+  await installSpeechRecorder(page)
   await page.goto('/settings')
   await page
     .getByRole('checkbox', { name: /Enable automatic speech/ })
@@ -508,17 +517,11 @@ test('can read words without reading individual characters', async ({ page }) =>
     .getByRole('link', { name: 'Practice', exact: true })
     .click()
 
-  const spoken = () =>
-    page.evaluate(
-      () =>
-        JSON.parse(
-          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
-        ) as string[],
-    )
-  await expect.poll(spoken).toEqual(['alpha'])
+  await page.locator('.typing-surface').click()
+  await expect.poll(() => spokenPrompts(page)).toEqual(['alpha'])
   await page.keyboard.type('alpha')
-  await expect.poll(spoken).toEqual(['alpha', 'beta'])
-  expect((await spoken()).every((prompt) => prompt.length > 1)).toBe(true)
+  await expect.poll(() => spokenPrompts(page)).toEqual(['alpha', 'beta'])
+  expect((await spokenPrompts(page)).every((prompt) => prompt.length > 1)).toBe(true)
 })
 
 test('reads a word before its trailing punctuation', async ({ page }) => {

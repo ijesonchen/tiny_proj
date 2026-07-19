@@ -432,11 +432,13 @@ interface SpeechAdapter {
 
 * 监听 `voiceschanged`；没有英文 voice 时禁用朗读并显示提示。
 
-* `speechMode: "automatic"` 时，cursor 第一次进入一个单词便先朗读完整单词，而不是完成后补读。
+* `speechMode: "automatic"` 时，cursor 第一次进入一个单词便先朗读完整单词，而不是完成后补读。为满足浏览器语音播放的用户手势限制，练习页只在用户点击练习区或开始输入后启动队列；页面加载 effect 不直接调用 `speechSynthesis.speak()`。
 
 * `manual` 和 `delayed-error` 保留为历史设置兼容值，当前 UI 不再暴露手动朗读按钮。
 
 * `speakCharacters` 单独控制逐字符提示；开启时使用 140 ms debounce 和 latest-wins 合并，快速输入时丢弃过时字符。
+
+* `typingSpeech` helper 集中定义单词优先 prompt、单词/字符 rate 和字符延迟；设置页的语音测试按钮和练习页队列必须复用该 helper，避免测试流程与真实练习发音分叉。
 
 * 完整单词优先于字符：可以取消旧字符，但用户输入不会取消正在播放的完整单词；多个待播单词使用 FIFO 队列，全部完成后再朗读最新字符。
 

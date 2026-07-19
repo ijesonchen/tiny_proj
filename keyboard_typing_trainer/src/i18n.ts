@@ -66,20 +66,34 @@ const EN = {
     speechTitle: 'Speech',
     speechLabel: 'Enable automatic speech',
     speechDescription:
-      'Read the next character automatically, then read each completed word.',
+      'Read each word before you type it.',
+    speakCharactersLabel: 'Read each next character',
+    speakCharactersDescription:
+      'After the word prompt, also read the next character as you type.',
     speechNote:
       "Key Trail does not send text itself. Your device's selected voice may use an online system service.",
     matchingEyebrow: 'Advanced',
-    matchingTitle: 'Text matching',
-    caseSensitiveLabel: 'Match capital letters',
-    caseSensitiveDescription:
-      'Imported texts require the same upper- or lowercase.',
-    skipNonLettersLabel: 'Practice letters only',
-    skipNonLettersDescription:
-      'Skip numbers and punctuation in imported texts.',
-    skipPunctuationLabel: 'Skip punctuation',
-    skipPunctuationDescription:
-      'Keep letters and numbers, but remove punctuation.',
+    matchingTitle: 'Practice characters',
+    characterSetNote:
+      'Choose any combination. Unselected characters stay visible and are skipped automatically.',
+    characterSet: {
+      practiceLowercase: {
+        label: 'Lowercase letters',
+        description: 'Practice a-z.',
+      },
+      practiceUppercase: {
+        label: 'Uppercase letters',
+        description: 'Practice A-Z with Shift.',
+      },
+      practiceNumbers: {
+        label: 'Numbers',
+        description: 'Practice 0-9.',
+      },
+      practiceSymbols: {
+        label: 'Symbols and punctuation',
+        description: 'Practice punctuation and other printable symbols.',
+      },
+    },
     privacyEyebrow: 'Privacy',
     privacyTitle: 'Local data',
     persistentStorage: 'Persistent storage granted',
@@ -103,7 +117,7 @@ const EN = {
     lockedBody: 'Complete the course before it to open this practice.',
     returnToCoursePath: 'Return to the course path',
     emptyTitle: 'No practice characters found',
-    emptyBody: 'Change the text or turn off some skip options in Settings.',
+    emptyBody: 'Change the text or select another character group in Settings.',
     leaveTrail: 'Leave trail',
     courseOf: (order: number) => `Course ${order} of 7`,
     myMaterials: 'My Materials',
@@ -123,8 +137,17 @@ const EN = {
     continue: 'Continue',
     restart: 'Restart',
     restartConfirm: 'Restart this practice from the beginning?',
-    abandonedNotice:
-      'Your previous practice was left unfinished. No score or streak was changed.',
+    restoredNotice: 'Your saved position was restored.',
+    progressSaved: 'Position saved on this device.',
+    choosePosition: 'Choose position',
+    positionTitle: 'Start from another position',
+    positionDescription:
+      'Move through the full source text. The selected position snaps to the next character in your practice range.',
+    sourcePosition: (position: number, total: number) =>
+      `Source position ${position.toLocaleString()} of ${total.toLocaleString()}`,
+    startHere: 'Start here',
+    cancelPosition: 'Cancel',
+    seekConfirm: 'Start from this position and reset the current attempt?',
     typingSurface: 'Click to return focus to typing',
     completeUnsaved: 'Practice complete. The result was not saved.',
     completeSaving: 'Practice complete. Saving your result.',
@@ -391,17 +414,32 @@ const ZH: Translation = {
     speechEyebrow: '可选辅助',
     speechTitle: '语音',
     speechLabel: '启用自动语音提示',
-    speechDescription: '自动读出下一个字符，并在每个单词完成后读出完整单词。',
+    speechDescription: '输入每个单词前，先朗读完整单词。',
+    speakCharactersLabel: '逐个朗读后续字符',
+    speakCharactersDescription: '完整单词读完后，再随着输入朗读下一个字符。',
     speechNote:
       'Key Trail 本身不会上传文本。设备选中的语音可能会使用系统在线服务。',
     matchingEyebrow: '进阶',
-    matchingTitle: '文本匹配',
-    caseSensitiveLabel: '区分大小写',
-    caseSensitiveDescription: '导入文本需要输入相同的大小写。',
-    skipNonLettersLabel: '只练习字母',
-    skipNonLettersDescription: '导入文本中跳过数字和标点。',
-    skipPunctuationLabel: '跳过标点',
-    skipPunctuationDescription: '保留字母和数字，移除标点。',
+    matchingTitle: '练习字符范围',
+    characterSetNote: '可以任意组合。未选择的字符仍会完整显示，但会自动跳过。',
+    characterSet: {
+      practiceLowercase: {
+        label: '小写字母',
+        description: '练习 a-z。',
+      },
+      practiceUppercase: {
+        label: '大写字母',
+        description: '配合 Shift 练习 A-Z。',
+      },
+      practiceNumbers: {
+        label: '数字',
+        description: '练习 0-9。',
+      },
+      practiceSymbols: {
+        label: '符号和标点',
+        description: '练习标点及其他可打印符号。',
+      },
+    },
     privacyEyebrow: '隐私',
     privacyTitle: '本地数据',
     persistentStorage: '已获得持久化存储',
@@ -423,7 +461,7 @@ const ZH: Translation = {
     lockedBody: '先完成前面的课程，才能打开这个练习。',
     returnToCoursePath: '返回课程路线',
     emptyTitle: '没有可练习的字符',
-    emptyBody: '请更换文本，或在设置中关闭部分跳过规则。',
+    emptyBody: '请更换文本，或在设置中选择其他字符类别。',
     leaveTrail: '离开练习',
     courseOf: (order: number) => `第 ${order} / 7 课`,
     myMaterials: '我的素材',
@@ -443,7 +481,16 @@ const ZH: Translation = {
     continue: '继续',
     restart: '重新开始',
     restartConfirm: '要从头重新开始本次练习吗？',
-    abandonedNotice: '上一次练习未完成。分数和连续天数都没有改变。',
+    restoredNotice: '已恢复上次保存的位置。',
+    progressSaved: '位置已保存在此设备上。',
+    choosePosition: '选择位置',
+    positionTitle: '从其他位置开始',
+    positionDescription: '可以浏览完整原文；选定位置会对齐到练习范围内的下一个字符。',
+    sourcePosition: (position: number, total: number) =>
+      `原文位置 ${position.toLocaleString()} / ${total.toLocaleString()}`,
+    startHere: '从这里开始',
+    cancelPosition: '取消',
+    seekConfirm: '要从这个位置开始并重置当前练习数据吗？',
     typingSurface: '点击回到输入焦点',
     completeUnsaved: '练习完成。结果尚未保存。',
     completeSaving: '练习完成。正在保存结果。',

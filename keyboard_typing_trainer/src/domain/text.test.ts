@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  buildPracticeTextDocument,
   buildPracticeTarget,
   getCharacterSpeechLabel,
   getCompletedWordBeforeCursor,
@@ -24,24 +25,42 @@ describe('normalizeAsciiText', () => {
 })
 
 describe('buildPracticeTarget', () => {
-  it('preserves source case while producing a letters-only target', () => {
+  it('combines selected character groups with OR semantics', () => {
     expect(
       buildPracticeTarget('Hello, Trail 7!', {
-        caseSensitive: false,
-        skipNonLetters: true,
-        skipPunctuation: false,
+        practiceLowercase: true,
+        practiceUppercase: true,
+        practiceNumbers: false,
+        practiceSymbols: false,
+        practiceWhitespace: false,
       }),
-    ).toBe('Hello Trail')
+    ).toBe('HelloTrail')
   })
 
-  it('can keep numbers while skipping punctuation', () => {
+  it('can combine letters and numbers while skipping punctuation', () => {
     expect(
       buildPracticeTarget('Room #7!', {
-        caseSensitive: true,
-        skipNonLetters: false,
-        skipPunctuation: true,
+        practiceLowercase: true,
+        practiceUppercase: true,
+        practiceNumbers: true,
+        practiceSymbols: false,
+        practiceWhitespace: false,
       }),
-    ).toBe('Room 7')
+    ).toBe('Room7')
+  })
+
+  it('keeps the full source while mapping only practiced characters', () => {
+    const document = buildPracticeTextDocument('A-1 b!', {
+      practiceLowercase: true,
+      practiceUppercase: false,
+      practiceNumbers: true,
+      practiceSymbols: false,
+      practiceWhitespace: false,
+    })
+
+    expect(document.source).toBe('A-1 b!')
+    expect(document.target).toBe('1b')
+    expect(document.targetSourceIndices).toEqual([2, 4])
   })
 })
 
@@ -50,8 +69,8 @@ describe('getWordAtCursor', () => {
     expect(getWordAtCursor('steady hands', 2)).toBe('steady')
   })
 
-  it('moves from whitespace to the next word', () => {
-    expect(getWordAtCursor('steady hands', 6)).toBe('hands')
+  it('does not announce a word while the cursor is on a separator', () => {
+    expect(getWordAtCursor('steady hands', 6)).toBe('')
   })
 })
 

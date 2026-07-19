@@ -10,7 +10,9 @@ Key Trail 是面向 10-12 岁儿童的英文 US QWERTY 盲打练习 PWA。应用
 - Chrome/Edge 目录递归导入，Firefox/其它浏览器提供目录或多文件降级。
 - UTF-8 `.txt`/`.md` 素材导入、ASCII 规范化和导入限制。
 - 完整练习导入文本；单文件支持到 5 MiB，练习页对长文本分窗显示而不截断目标。
-- Web Speech API 自动读出下一个字符，并在单词完成后读出完整单词。
+- 小写、大写、数字、符号四类练习范围可任意组合；未选字符仍完整显示并自动跳过。
+- 长文位置自动保存，可恢复、从头练习或使用完整原文位置滑块跳转。
+- Web Speech API 在输入前先读完整单词，并可选继续逐字符提示。
 - 设置页支持英文/中文界面切换。
 - 13 篇内置材料提供离线生成并审核的中文段落辅助和重点词义。
 - Service Worker 离线应用壳与更新提示。
@@ -249,7 +251,7 @@ unzip -p key-trail.zip keyboard_typing_trainer/src/buildArchiveInfo.ts
 
 ## 添加练习内容
 
-普通用户不需要修改项目文件。打开应用的 `Library` 页面，使用 `Choose files` 或 `Choose folder` 导入本地 UTF-8 `.txt` / `.md` 文件即可。导入文本会被规范化为 ASCII 练习文本，并完整保存到当前浏览器的 IndexedDB，不会写入 `public/materials/`，也不会上传。单文件上限是 5 MiB，练习页只分窗显示长文本，不会把练习目标截断成开头一段。
+普通用户不需要修改项目文件。打开应用的 `Library` 页面，使用 `Choose files` 或 `Choose folder` 导入本地 UTF-8 `.txt` / `.md` 文件即可。导入文本会被规范化为 ASCII 练习文本，并完整保存到当前浏览器的 IndexedDB，不会写入 `public/materials/`，也不会上传。单文件上限是 5 MiB，练习页只分窗显示长文本，不会把练习目标截断成开头一段。设置中的字符类别只决定哪些字符需要输入，不会从页面删除原文；未完成位置只以素材指纹和原文偏移保存在本机，不保存第二份原文。
 
 开发者如果要把新文本作为“内置素材”随应用发布，不能只把文件放进 `public/materials/`。内置素材必须走许可门禁：
 

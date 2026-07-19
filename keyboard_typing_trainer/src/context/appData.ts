@@ -12,11 +12,13 @@ export const DEFAULT_SETTINGS: AppSettings = {
   soundEnabled: false,
   reduceMotion: false,
   speechMode: 'off',
+  speakCharacters: true,
   language: 'en',
   showChineseSupport: true,
-  caseSensitive: false,
-  skipNonLetters: false,
-  skipPunctuation: false,
+  practiceLowercase: true,
+  practiceUppercase: true,
+  practiceNumbers: true,
+  practiceSymbols: true,
 }
 
 export interface AppData {

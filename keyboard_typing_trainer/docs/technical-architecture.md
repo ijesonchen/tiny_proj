@@ -121,11 +121,14 @@ type PracticeStatus =
 
 type PracticeConfig = {
   caseSensitive: boolean;
-  skipNonLetters: boolean;
-  skipPunctuation: boolean;
+  practiceLowercase: boolean;
+  practiceUppercase: boolean;
+  practiceNumbers: boolean;
+  practiceSymbols: boolean;
+  practiceWhitespace: boolean;
   fingerHints: boolean;
   speechMode: "off" | "automatic" | "manual" | "delayed-error";
-  language: "en" | "zh";
+  speakCharacters: boolean;
 };
 
 type PracticeState = {
@@ -148,7 +151,8 @@ type PracticeAction =
   | { type: "PAUSE"; at: number }
   | { type: "RESUME"; at: number }
   | { type: "COMPLETE"; at: number }
-  | { type: "ABANDON"; at: number };
+  | { type: "ABANDON"; at: number }
+  | { type: "SEEK"; cursor: number };
 ```
 
 状态转换规则：
@@ -162,6 +166,8 @@ type PracticeAction =
 * 页面失焦触发 `PAUSE`；暂停时输入不计分。
 
 * 只有 `completed` 会生成持久化 session。
+
+* `SEEK` 按原文位置映射到输入目标，重置当前尝试统计但不修改素材。
 
 ### 5.2 输入事件模型
 
@@ -384,22 +390,28 @@ flowchart LR
 
 * 导入预览同时显示读取字节数和规范化后的字符数；确认后完整 `normalizedText` 写入 IndexedDB。
 
-### 7.4 完整 target 与双语辅助
+### 7.4 完整原文、输入目标与双语辅助
 
 ```mermaid
 flowchart LR
-    EN["英文练习文本"] --> NORMALIZE["ASCII 规范化与跳过规则"]
-    JSON["中文 sidecar segments"] --> ALIGN["按相同规则生成 segment ranges"]
-    NORMALIZE --> TARGET["完整 practice target"]
-    ALIGN --> MATCH{"与完整 target 一致?"}
-    TARGET --> MATCH
-    MATCH -->|"是"| UI["英文窗口 + 当前段落中文 + 重点词"]
-    MATCH -->|"否"| FALLBACK["仅显示完整英文 target"]
+    EN["完整英文原文"] --> NORMALIZE["ASCII 规范化"]
+    NORMALIZE --> SOURCE["source：完整展示文本"]
+    SOURCE --> FILTER["四类字符 OR 过滤"]
+    FILTER --> TARGET["target：仅需输入字符"]
+    FILTER --> MAP["targetSourceIndices"]
+    JSON["中文 sidecar segments"] --> ALIGN["source segment ranges"]
+    SOURCE --> UI["原文窗口"]
+    MAP --> UI
+    ALIGN --> UI
 ```
 
-* 状态机持有完整 target，不按字符数截断。
+* `source` 保留所有规范化字符；小写、大写、数字、符号四类设置只控制 `target`，空白和未选字符不会从页面消失。
 
-* `PracticeText` 只渲染 cursor 附近固定窗口：窗口 1200 字符、步长 800、前文上下文 200 字符。
+* `targetSourceIndices[targetCursor]` 将输入状态映射回原文；自动跳过字符随映射显示为已通过。
+
+* 状态机持有完整 target，不按字符数截断；`PracticeText` 只渲染 source cursor 附近固定窗口：窗口 1200 字符、步长 800、前文上下文 200 字符。
+
+* 长文位置控件使用完整 source 长度，选择后对齐到下一个 target 字符，因此可以跳到窗口之外的任意后续位置。
 
 * 中文译文和重点词只用于显示，不进入 target、cursor、准确率、TTS 英文提示或报告。
 
@@ -420,19 +432,27 @@ interface SpeechAdapter {
 
 * 监听 `voiceschanged`；没有英文 voice 时禁用朗读并显示提示。
 
-* `speechMode: "automatic"` 时，练习页进入 ready/running 状态后朗读下一个字符；cursor 到达空格、标点或文本末尾时朗读刚完成的完整单词。
+* `speechMode: "automatic"` 时，cursor 第一次进入一个单词便先朗读完整单词，而不是完成后补读。
 
 * `manual` 和 `delayed-error` 保留为历史设置兼容值，当前 UI 不再暴露手动朗读按钮。
 
-* 字符提示使用 140 ms debounce 和 latest-wins 合并；快速输入时丢弃过时字符提示。
+* `speakCharacters` 单独控制逐字符提示；开启时使用 140 ms debounce 和 latest-wins 合并，快速输入时丢弃过时字符。
 
-* 完整单词优先于字符：可以取消旧字符，但后续字符不会取消正在播放的完整单词；多个待播单词使用 FIFO 队列，全部完成后再朗读最新字符。
+* 完整单词优先于字符：可以取消旧字符，但用户输入不会取消正在播放的完整单词；多个待播单词使用 FIFO 队列，全部完成后再朗读最新字符。
 
 * 练习结果先持久化；启用 TTS 时，结果页跳转等待完整单词队列结束，防止组件卸载取消最后一个单词。
 
 * `cancel()` 同时结束当前 utterance 对应的 Promise，避免浏览器取消时不回调导致队列停滞；页面暂停、离开或关闭朗读时清空队列。
 
 * TTS 失败不改变练习状态，不计入错误。
+
+## 8.1 未完成位置
+
+* `localStorage` 只保存 `practiceId`、素材指纹、原文偏移和更新时间，不保存原文或输入内容。
+
+* 返回同一素材时，原文偏移通过最新 `targetSourceIndices` 重新对齐，因此切换字符类别后仍能恢复到合理位置。
+
+* 完成练习、从头开始、清除历史或清除全部数据时删除对应草稿。
 
 ## 9. PWA 与缓存
 
@@ -523,7 +543,7 @@ interface SpeechAdapter {
 | Chromium | 完整课程、目录导入、IndexedDB 持久化、报告、离线启动       |
 | Firefox  | 核心练习、`webkitdirectory`/多文件降级、报告、刷新持久化 |
 
-自动化补充覆盖：1 MiB 文件完整导入、IME 缺失 `compositionend` 后恢复、标点前单词朗读、完整单词 FIFO 与末词跳转、sidecar hash fail-closed、中文辅助显示。
+自动化补充覆盖：1 MiB 文件完整导入、字符类别 OR 组合与完整原文显示、长文恢复和位置跳转、IME 缺失 `compositionend` 后恢复、词优先 TTS 与可关闭字符提示、完整单词 FIFO 与末词跳转、sidecar hash fail-closed、中文辅助显示。
 
 人工矩阵覆盖：Windows/macOS 系统 voice、真实 US QWERTY、Caps Lock、IME 开启、PWA 安装、离线、200% 缩放和减少动画。
 

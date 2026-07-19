@@ -17,6 +17,12 @@ export interface NormalizedText {
   removedCharacters: number
 }
 
+export interface PracticeTextDocument {
+  source: string
+  target: string
+  targetSourceIndices: number[]
+}
+
 export function normalizeAsciiText(input: string): NormalizedText {
   let replacements = 0
   let removedCharacters = 0
@@ -54,53 +60,116 @@ export function normalizeAsciiText(input: string): NormalizedText {
   }
 }
 
+function shouldPracticeCharacter(
+  character: string,
+  config: Pick<
+    PracticeConfig,
+    | 'practiceLowercase'
+    | 'practiceUppercase'
+    | 'practiceNumbers'
+    | 'practiceSymbols'
+    | 'practiceWhitespace'
+  >,
+): boolean {
+  if (/[a-z]/.test(character)) {
+    return config.practiceLowercase
+  }
+  if (/[A-Z]/.test(character)) {
+    return config.practiceUppercase
+  }
+  if (/[0-9]/.test(character)) {
+    return config.practiceNumbers
+  }
+  if (/\s/.test(character)) {
+    return config.practiceWhitespace
+  }
+  return config.practiceSymbols
+}
+
+export function buildPracticeTextDocument(
+  input: string,
+  config: Pick<
+    PracticeConfig,
+    | 'practiceLowercase'
+    | 'practiceUppercase'
+    | 'practiceNumbers'
+    | 'practiceSymbols'
+    | 'practiceWhitespace'
+  >,
+): PracticeTextDocument {
+  const source = normalizeAsciiText(input).text
+  const target: string[] = []
+  const targetSourceIndices: number[] = []
+
+  for (let sourceIndex = 0; sourceIndex < source.length; sourceIndex += 1) {
+    const character = source[sourceIndex]
+    if (shouldPracticeCharacter(character, config)) {
+      target.push(/\s/.test(character) ? ' ' : character)
+      targetSourceIndices.push(sourceIndex)
+    }
+  }
+
+  return {
+    source,
+    target: target.join(''),
+    targetSourceIndices,
+  }
+}
+
 export function buildPracticeTarget(
   input: string,
   config: Pick<
     PracticeConfig,
-    'caseSensitive' | 'skipNonLetters' | 'skipPunctuation'
+    | 'practiceLowercase'
+    | 'practiceUppercase'
+    | 'practiceNumbers'
+    | 'practiceSymbols'
+    | 'practiceWhitespace'
   >,
 ): string {
-  const normalized = normalizeAsciiText(input).text.replace(/\s+/g, ' ')
-  let result = normalized
-
-  if (config.skipNonLetters) {
-    result = result.replace(/[^A-Za-z ]/g, '')
-  } else if (config.skipPunctuation) {
-    result = result.replace(/[^A-Za-z0-9 ]/g, '')
-  }
-
-  result = result.replace(/ +/g, ' ').trim()
-  return result
+  return buildPracticeTextDocument(input, config).target
 }
 
 export function getWordAtCursor(text: string, cursor: number): string {
-  if (text.length === 0) {
-    return ''
-  }
-  let position = Math.min(Math.max(cursor, 0), text.length - 1)
-  while (position < text.length && text[position] === ' ') {
-    position += 1
-  }
-  if (position >= text.length) {
-    position = text.length - 1
-    while (position >= 0 && text[position] === ' ') {
-      position -= 1
-    }
-  }
-  if (position < 0) {
-    return ''
+  return getWordRangeAtCursor(text, cursor)?.word ?? ''
+}
+
+export interface WordRange {
+  start: number
+  end: number
+  word: string
+}
+
+export function getWordRangeAtCursor(
+  text: string,
+  cursor: number,
+): WordRange | undefined {
+  const position = Math.min(Math.max(cursor, 0), text.length)
+  if (
+    position >= text.length ||
+    (!isAsciiLetterOrDigit(text[position]) &&
+      !isInternalWordConnector(text, position))
+  ) {
+    return undefined
   }
 
   let start = position
   let end = position + 1
-  while (start > 0 && text[start - 1] !== ' ') {
+  while (
+    start > 0 &&
+    (isAsciiLetterOrDigit(text[start - 1]) ||
+      isInternalWordConnector(text, start - 1))
+  ) {
     start -= 1
   }
-  while (end < text.length && text[end] !== ' ') {
+  while (
+    end < text.length &&
+    (isAsciiLetterOrDigit(text[end]) ||
+      isInternalWordConnector(text, end))
+  ) {
     end += 1
   }
-  return text.slice(start, end)
+  return { start, end, word: text.slice(start, end) }
 }
 
 export function getCompletedWordBeforeCursor(

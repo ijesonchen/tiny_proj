@@ -6,6 +6,7 @@ import {
 } from 'idb'
 import { COURSES } from '../data/courses'
 import { EMPTY_REWARDS, updateRewards } from '../domain/rewards'
+import { clearAllPracticeDrafts } from '../services/practiceDraft'
 import type {
   AppSettings,
   CourseProgress,
@@ -313,6 +314,7 @@ export async function clearHistory(): Promise<void> {
     transaction.objectStore('rewards').clear(),
   ])
   await transaction.done
+  clearAllPracticeDrafts()
 }
 
 export async function clearAllLocalData(): Promise<void> {
@@ -333,6 +335,7 @@ export async function clearAllLocalData(): Promise<void> {
       await Promise.all(keyTrailCaches.map((key) => caches.delete(key)))
     }
   } finally {
+    clearAllPracticeDrafts()
     databaseChannel?.postMessage('data-cleared')
   }
 }

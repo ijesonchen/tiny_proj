@@ -116,4 +116,19 @@ describe('practiceReducer', () => {
     expect(strict.status).toBe('running')
     expect(strict.cursor).toBe(0)
   })
+
+  it('starts from a selected position with fresh attempt metrics', () => {
+    let state = createPracticeState('abcdef')
+    state = practiceReducer(state, {
+      type: 'INPUT',
+      value: 'a',
+      at: 1_000,
+    })
+    state = practiceReducer(state, { type: 'SEEK', cursor: 4 })
+
+    expect(state.status).toBe('ready')
+    expect(state.cursor).toBe(4)
+    expect(state.correctAttempts).toBe(0)
+    expect(state.errorAttempts).toBe(0)
+  })
 })

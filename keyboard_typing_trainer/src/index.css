@@ -1106,6 +1106,51 @@ kbd {
   width: 16px;
 }
 
+.position-picker {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 22px;
+}
+
+.position-picker h2,
+.position-picker p {
+  margin: 0;
+}
+
+.position-picker label,
+.position-picker label span {
+  display: grid;
+  gap: 8px;
+}
+
+.position-picker label span {
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.position-picker input[type="range"] {
+  width: 100%;
+  accent-color: var(--green);
+}
+
+.position-preview {
+  min-height: 72px;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--paper-deep);
+  font-family: "Courier New", ui-monospace, monospace;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.position-preview mark {
+  padding: 1px 2px;
+  border-radius: 3px;
+  background: var(--yellow);
+}
+
 .practice-copy {
   position: relative;
   min-height: 280px;
@@ -1739,6 +1784,11 @@ kbd {
 .setting-toggle input:focus-visible + .toggle-track {
   outline: 3px solid #1479c9;
   outline-offset: 3px;
+}
+
+.setting-toggle:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.58;
 }
 
 .settings-note {

@@ -6,10 +6,14 @@ import type {
 
 export const DEFAULT_PRACTICE_CONFIG: PracticeConfig = {
   caseSensitive: false,
-  skipNonLetters: false,
-  skipPunctuation: false,
+  practiceLowercase: true,
+  practiceUppercase: true,
+  practiceNumbers: true,
+  practiceSymbols: true,
+  practiceWhitespace: true,
   fingerHints: true,
   speechMode: 'off',
+  speakCharacters: true,
 }
 
 export function createPracticeState(
@@ -174,6 +178,16 @@ export function practiceReducer(
       }
     case 'RESTART':
       return createPracticeState(state.target, state.config)
+    case 'SEEK': {
+      const nextState = createPracticeState(state.target, state.config)
+      return {
+        ...nextState,
+        cursor:
+          state.target.length === 0
+            ? 0
+            : Math.min(Math.max(action.cursor, 0), state.target.length - 1),
+      }
+    }
     default:
       return state
   }

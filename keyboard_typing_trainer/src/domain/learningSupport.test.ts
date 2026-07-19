@@ -38,30 +38,36 @@ describe('buildPracticeDocument', () => {
       'Hello, world.\n\nA second line!',
       SUPPORT,
       {
-        caseSensitive: false,
-        skipNonLetters: false,
-        skipPunctuation: false,
+        practiceLowercase: true,
+        practiceUppercase: true,
+        practiceNumbers: true,
+        practiceSymbols: true,
+        practiceWhitespace: false,
       },
     )
 
-    expect(document.target).toBe('Hello, world. A second line!')
+    expect(document.source).toBe('Hello, world.\n\nA second line!')
+    expect(document.target).toBe('Hello,world.Asecondline!')
     expect(document.target).not.toMatch(/[\u3400-\u9fff]/)
     expect(findCurrentLearningSegment(document.ranges, 0)?.id).toBe('s1')
-    expect(findCurrentLearningSegment(document.ranges, 14)?.id).toBe('s2')
+    expect(findCurrentLearningSegment(document.ranges, 15)?.id).toBe('s2')
   })
 
-  it('keeps segment ranges aligned after punctuation is skipped', () => {
+  it('keeps source segment ranges aligned when punctuation is not practiced', () => {
     const document = buildPracticeDocument(
       'Hello, world.\n\nA second line!',
       SUPPORT,
       {
-        caseSensitive: false,
-        skipNonLetters: false,
-        skipPunctuation: true,
+        practiceLowercase: true,
+        practiceUppercase: true,
+        practiceNumbers: true,
+        practiceSymbols: false,
+        practiceWhitespace: false,
       },
     )
 
-    expect(document.target).toBe('Hello world A second line')
-    expect(findCurrentLearningSegment(document.ranges, 12)?.id).toBe('s2')
+    expect(document.target).toBe('HelloworldAsecondline')
+    expect(findCurrentLearningSegment(document.ranges, 15)?.id).toBe('s2')
+    expect(document.targetSourceIndices[10]).toBe(15)
   })
 })

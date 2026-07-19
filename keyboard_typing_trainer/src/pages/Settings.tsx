@@ -16,7 +16,12 @@ import type {
   PracticeCharacterSet,
   UiLanguage,
 } from '../domain/types'
+import { getCharacterSpeechLabel } from '../domain/text'
 import { useI18n } from '../i18n'
+import {
+  buildTypingSpeechPrompts,
+  playTypingSpeechPrompts,
+} from '../services/typingSpeech'
 
 interface SettingToggleProps {
   checked: boolean
@@ -94,6 +99,12 @@ export default function Settings() {
   const [dataMessage, setDataMessage] = useState<string | null>(null)
   const [dataError, setDataError] = useState<string | null>(null)
   const [clearingData, setClearingData] = useState(false)
+  const [speechTestStatus, setSpeechTestStatus] = useState<
+    'idle' | 'playing' | 'success' | 'failed'
+  >('idle')
+  const [speechTestMessage, setSpeechTestMessage] = useState<string | null>(
+    null,
+  )
 
   function patchSettings(patch: Partial<AppSettings>) {
     void updateSettings({ ...settings, ...patch })
@@ -139,6 +150,25 @@ export default function Settings() {
       )
     } finally {
       setClearingData(false)
+    }
+  }
+
+  async function testSpeech() {
+    setSpeechTestStatus('playing')
+    setSpeechTestMessage(text.settings.speechTestPlaying)
+    try {
+      await playTypingSpeechPrompts(
+        buildTypingSpeechPrompts({
+          word: 'trail',
+          character: getCharacterSpeechLabel('t'),
+          speakCharacters: settings.speakCharacters,
+        }),
+      )
+      setSpeechTestStatus('success')
+      setSpeechTestMessage(text.settings.speechTestSuccess)
+    } catch {
+      setSpeechTestStatus('failed')
+      setSpeechTestMessage(text.settings.speechTestFailed)
     }
   }
 
@@ -225,6 +255,40 @@ export default function Settings() {
             }
           />
           <p className="settings-note">{text.settings.speechNote}</p>
+          <div className="speech-test-actions">
+            <button
+              className="button button-secondary"
+              type="button"
+              disabled={speechTestStatus === 'playing'}
+              onClick={() => void testSpeech()}
+            >
+              <Volume2 aria-hidden="true" />
+              {speechTestStatus === 'playing'
+                ? text.settings.speechTestPlaying
+                : text.settings.speechTestButton}
+            </button>
+          </div>
+          {speechTestMessage && (
+            <div
+              className={`inline-notice${
+                speechTestStatus === 'failed'
+                  ? ' inline-notice-error'
+                  : speechTestStatus === 'success'
+                    ? ' inline-notice-success'
+                    : ''
+              }`}
+              role={speechTestStatus === 'failed' ? 'alert' : 'status'}
+            >
+              {speechTestStatus === 'failed' ? (
+                <AlertCircle aria-hidden="true" />
+              ) : speechTestStatus === 'success' ? (
+                <CheckCircle2 aria-hidden="true" />
+              ) : (
+                <Volume2 aria-hidden="true" />
+              )}
+              {speechTestMessage}
+            </div>
+          )}
         </section>
 
         <section className="settings-card">

@@ -72,6 +72,11 @@ const EN = {
       'After the word prompt, also read the next character as you type.',
     speechNote:
       "Key Trail does not send text itself. Your device's selected voice may use an online system service.",
+    speechTestButton: 'Test speech',
+    speechTestPlaying: 'Playing the typing speech test...',
+    speechTestSuccess: 'Speech test finished. You should have heard "trail".',
+    speechTestFailed:
+      'Speech test failed. Check the browser, system voice, and speaker output.',
     matchingEyebrow: 'Advanced',
     matchingTitle: 'Practice characters',
     characterSetNote:
@@ -419,6 +424,10 @@ const ZH: Translation = {
     speakCharactersDescription: '完整单词读完后，再随着输入朗读下一个字符。',
     speechNote:
       'Key Trail 本身不会上传文本。设备选中的语音可能会使用系统在线服务。',
+    speechTestButton: '测试语音',
+    speechTestPlaying: '正在播放打字语音测试...',
+    speechTestSuccess: '语音测试已结束。你应该听到了 "trail"。',
+    speechTestFailed: '语音测试失败。请检查浏览器、系统语音和扬声器输出。',
     matchingEyebrow: '进阶',
     matchingTitle: '练习字符范围',
     characterSetNote: '可以任意组合。未选择的字符仍会完整显示，但会自动跳过。',

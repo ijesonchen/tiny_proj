@@ -48,9 +48,12 @@ import {
   savePracticeDraft,
 } from '../services/practiceDraft'
 import { speech } from '../services/speech'
+import {
+  TYPING_CHARACTER_SPEECH_DELAY_MS,
+  speakTypingSpeechPrompt,
+} from '../services/typingSpeech'
 
 const ACTIVE_PRACTICE_KEY = 'key-trail-active-practice'
-const CHARACTER_SPEECH_DELAY_MS = 140
 
 export default function Practice() {
   const { kind, id } = useParams()
@@ -113,6 +116,7 @@ export default function Practice() {
   const [restoredDraft, setRestoredDraft] = useState(false)
   const [positionPickerOpen, setPositionPickerOpen] = useState(false)
   const [positionOffset, setPositionOffset] = useState(0)
+  const [speechActivationTick, setSpeechActivationTick] = useState(0)
   const [needsPhysicalKeyboardNotice] = useState(() =>
     window.matchMedia('(hover: none) and (pointer: coarse)').matches,
   )
@@ -132,6 +136,7 @@ export default function Practice() {
   const pendingResultPath = useRef<string | null>(null)
   const lastQueuedWordStart = useRef<number | null>(null)
   const restorationKey = useRef<string | null>(null)
+  const speechUserActivated = useRef(false)
   const saveInFlight = useRef(false)
   const completedSession = useRef<SessionRecord | null>(null)
   const mounted = useRef(false)
@@ -151,6 +156,14 @@ export default function Practice() {
   const focusInput = useCallback(() => {
     window.setTimeout(() => inputRef.current?.focus(), 0)
   }, [])
+
+  const activateSpeechFromUserGesture = useCallback(() => {
+    if (settings.speechMode === 'off') {
+      return
+    }
+    speechUserActivated.current = true
+    setSpeechActivationTick((tick) => tick + 1)
+  }, [settings.speechMode])
 
   const clearSpeechTimer = useCallback(() => {
     if (speechTimer.current !== null) {
@@ -193,7 +206,7 @@ export default function Practice() {
     setSpeechError(null)
 
     try {
-      await speech.speak(prompt, priority === 'word' ? 0.95 : 0.8)
+      await speakTypingSpeechPrompt({ text: prompt, priority })
     } catch {
       if (speechGeneration.current === generation) {
         setSpeechError(text.practice.speechUnavailable)
@@ -208,7 +221,7 @@ export default function Practice() {
           speechTimer.current = window.setTimeout(() => {
             speechTimer.current = null
             void playPendingSpeech()
-          }, CHARACTER_SPEECH_DELAY_MS)
+          }, TYPING_CHARACTER_SPEECH_DELAY_MS)
         } else {
           flushResultNavigation()
         }
@@ -392,10 +405,22 @@ export default function Practice() {
   }, [cancelSpeechPrompts])
 
   useEffect(() => {
-    if (settings.speechMode === 'off' || state.status === 'paused') {
+    if (settings.speechMode === 'off') {
+      speechUserActivated.current = false
       lastSpeechCue.current = ''
       lastQueuedWordStart.current = null
       cancelSpeechPrompts()
+      return
+    }
+
+    if (state.status === 'paused') {
+      lastSpeechCue.current = ''
+      lastQueuedWordStart.current = null
+      cancelSpeechPrompts()
+      return
+    }
+
+    if (!speechUserActivated.current) {
       return
     }
 
@@ -446,7 +471,7 @@ export default function Practice() {
       speechTimer.current = window.setTimeout(() => {
         speechTimer.current = null
         void playPendingSpeech()
-      }, CHARACTER_SPEECH_DELAY_MS)
+      }, TYPING_CHARACTER_SPEECH_DELAY_MS)
     }
   }, [
     cancelSpeechPrompts,
@@ -458,6 +483,7 @@ export default function Practice() {
     playPendingSpeech,
     practiceDocument.source,
     settings.speechMode,
+    speechActivationTick,
     sourceCursor,
     state.currentError,
     state.cursor,
@@ -500,6 +526,7 @@ export default function Practice() {
       !event.metaKey
     ) {
       event.preventDefault()
+      activateSpeechFromUserGesture()
       sessionStorage.setItem(ACTIVE_PRACTICE_KEY, 'true')
       dispatch({
         type: 'INPUT',
@@ -529,6 +556,7 @@ export default function Practice() {
     if (value.length !== 1 || state.status === 'paused') {
       return
     }
+    activateSpeechFromUserGesture()
     sessionStorage.setItem(ACTIVE_PRACTICE_KEY, 'true')
     dispatch({
       type: 'INPUT',
@@ -830,7 +858,10 @@ export default function Practice() {
 
       <div
         className="typing-surface"
-        onClick={focusInput}
+        onClick={() => {
+          activateSpeechFromUserGesture()
+          focusInput()
+        }}
         aria-label={text.practice.typingSurface}
       >
         <PracticeText

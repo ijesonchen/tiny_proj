@@ -221,10 +221,10 @@ test('imports and practices a normalized text file', async ({ page }) => {
     'Typing input. Next character: A',
   )
   await page.keyboard.type('A')
-  await expect(page.locator('.source-done')).toHaveCount(1)
+  await expect(page.locator('.source-done')).toHaveCount(2)
   await expect(typingInput(page)).toHaveAttribute(
     'aria-label',
-    'Typing input. Next character: space',
+    'Typing input. Next character: c',
   )
 })
 
@@ -253,6 +253,101 @@ test('keeps a one MiB imported text as the complete practice target', async ({
   await expect(source.locator('span')).toHaveCount(1201)
 })
 
+test('combines character groups while keeping the full source visible', async ({
+  page,
+}) => {
+  await page.goto('/settings')
+  await page
+    .getByRole('checkbox', { name: 'Uppercase letters' })
+    .uncheck()
+  await page
+    .getByRole('checkbox', { name: 'Symbols and punctuation' })
+    .uncheck()
+  await page.goto('/library')
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'mixed-range.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Ab-12 c!'),
+  })
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  await page
+    .locator('.material-row')
+    .filter({ has: page.getByRole('heading', { name: 'mixed-range' }) })
+    .getByRole('link', { name: 'Practice', exact: true })
+    .click()
+
+  const source = page.locator('.source-text')
+  await expect(source).toContainText('Ab-12 c!')
+  await expect(source).toHaveAttribute('data-source-length', '8')
+  await expect(source).toHaveAttribute('data-target-length', '4')
+  await expect(typingInput(page)).toHaveAttribute(
+    'aria-label',
+    'Typing input. Next character: b',
+  )
+  await page.keyboard.type('b1')
+  await expect(source).toHaveAttribute('data-cursor', '2')
+  await expect(source).toHaveAttribute('data-source-cursor', '4')
+})
+
+test('restores an unfinished position and restart clears the draft', async ({
+  page,
+}) => {
+  await page.goto('/library')
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'saved-position.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('abcdefghij'),
+  })
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  const material = page.locator('.material-row').filter({
+    has: page.getByRole('heading', { name: 'saved-position' }),
+  })
+  await material.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(typingInput(page)).toBeFocused()
+  await page.keyboard.type('abc')
+  await expect(page.locator('.source-text')).toHaveAttribute('data-cursor', '3')
+
+  await page.getByRole('link', { name: 'Leave trail' }).click()
+  await material.getByRole('link', { name: 'Practice', exact: true }).click()
+  await expect(page.getByText('Your saved position was restored.')).toBeVisible()
+  await expect(page.locator('.source-text')).toHaveAttribute('data-cursor', '3')
+
+  page.once('dialog', (dialog) => void dialog.accept())
+  await page.getByRole('button', { name: 'Restart' }).click()
+  await expect(page.locator('.source-text')).toHaveAttribute('data-cursor', '0')
+  await page.reload()
+  await expect(page.getByText('Your saved position was restored.')).toHaveCount(0)
+  await expect(page.locator('.source-text')).toHaveAttribute('data-cursor', '0')
+})
+
+test('starts near the end of a long source with the position picker', async ({
+  page,
+}) => {
+  const content = 'a'.repeat(2_000)
+  await page.goto('/library')
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'jump-long.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(content),
+  })
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  await page
+    .locator('.material-row')
+    .filter({ has: page.getByRole('heading', { name: 'jump-long' }) })
+    .getByRole('link', { name: 'Practice', exact: true })
+    .click()
+
+  await page.getByRole('button', { name: 'Choose position' }).click()
+  await page.getByRole('slider').fill('1750')
+  await expect(page.getByText('Source position 1,750 of 2,000')).toBeVisible()
+  await page.getByRole('button', { name: 'Start here' }).click()
+
+  const source = page.locator('.source-text')
+  await expect(source).toHaveAttribute('data-cursor', '1750')
+  await expect(source).toHaveAttribute('data-source-cursor', '1750')
+  await expect(page.locator('.source-current')).toBeVisible()
+})
+
 test('loads a built-in text into the practice state before typing', async ({
   page,
 }) => {
@@ -267,10 +362,10 @@ test('loads a built-in text into the practice state before typing', async ({
     'Typing input. Next character: I',
   )
   await page.keyboard.type('I')
-  await expect(page.locator('.source-done')).toHaveCount(1)
+  await expect(page.locator('.source-done')).toHaveCount(2)
   await expect(typingInput(page)).toHaveAttribute(
     'aria-label',
-    'Typing input. Next character: space',
+    'Typing input. Next character: e',
   )
   await expect(page.getByText('Chinese support')).toBeVisible()
   await expect(page.getByText(/我喜欢和朋友一起跳绳/)).toBeVisible()
@@ -310,7 +405,7 @@ test('keeps the current character visible in a narrow long-text view', async ({
   expect(currentIsVisible).toBe(true)
 })
 
-test('automatically reads the next character and completed word', async ({ page }) => {
+test('reads the word before typing and can also prompt characters', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window.speechSynthesis, 'getVoices', {
       configurable: true,
@@ -351,9 +446,9 @@ test('automatically reads the next character and completed word', async ({ page 
         ) as string[],
       ),
     )
-    .toContain('a')
+    .toContain('asdf')
 
-  await page.keyboard.type('asdf')
+  await page.keyboard.type('a')
 
   await expect
     .poll(() =>
@@ -363,7 +458,67 @@ test('automatically reads the next character and completed word', async ({ page 
         ) as string[],
       ),
     )
-    .toContain('asdf')
+    .toContain('s')
+})
+
+test('can read words without reading individual characters', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window.speechSynthesis, 'getVoices', {
+      configurable: true,
+      value: () => [],
+    })
+    Object.defineProperty(window.speechSynthesis, 'cancel', {
+      configurable: true,
+      value: () => undefined,
+    })
+    Object.defineProperty(window.speechSynthesis, 'speak', {
+      configurable: true,
+      value: (utterance: SpeechSynthesisUtterance) => {
+        const spoken = JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+        ) as string[]
+        sessionStorage.setItem(
+          'key-trail-test-speech',
+          JSON.stringify([...spoken, utterance.text]),
+        )
+        window.setTimeout(
+          () => utterance.onend?.({} as SpeechSynthesisEvent),
+          0,
+        )
+      },
+    })
+  })
+  await page.goto('/settings')
+  await page
+    .getByRole('checkbox', { name: /Enable automatic speech/ })
+    .check()
+  await page
+    .getByRole('checkbox', { name: 'Read each next character' })
+    .uncheck()
+  await page.goto('/library')
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'word-only.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('alpha beta'),
+  })
+  await page.getByRole('button', { name: 'Add to library' }).click()
+  await page
+    .locator('.material-row')
+    .filter({ has: page.getByRole('heading', { name: 'word-only' }) })
+    .getByRole('link', { name: 'Practice', exact: true })
+    .click()
+
+  const spoken = () =>
+    page.evaluate(
+      () =>
+        JSON.parse(
+          sessionStorage.getItem('key-trail-test-speech') ?? '[]',
+        ) as string[],
+    )
+  await expect.poll(spoken).toEqual(['alpha'])
+  await page.keyboard.type('alpha')
+  await expect.poll(spoken).toEqual(['alpha', 'beta'])
+  expect((await spoken()).every((prompt) => prompt.length > 1)).toBe(true)
 })
 
 test('reads a word before its trailing punctuation', async ({ page }) => {
@@ -546,7 +701,7 @@ test('queues completed words and finishes the last word before results', async (
     .getByRole('link', { name: 'Practice', exact: true })
     .click()
   await page.waitForTimeout(180)
-  await page.keyboard.type('alpha beta gamma')
+  await page.keyboard.type('alphabetagamma')
 
   const spokenWords = () =>
     page.evaluate(() => {
@@ -790,7 +945,7 @@ test('keeps local courses available when the built-in manifest fails', async ({
   await expect(page.getByRole('heading', { name: 'My Materials' })).toBeVisible()
 })
 
-test('marks an interrupted practice without changing rewards', async ({ page }) => {
+test('restores an interrupted practice without changing rewards', async ({ page }) => {
   await page.goto('/practice/course/home-row')
   await expect(typingInput(page)).toBeFocused()
   await page.keyboard.type('a')
@@ -798,11 +953,8 @@ test('marks an interrupted practice without changing rewards', async ({ page }) 
   await page.goto('/library')
   await page.goto('/practice/course/home-row')
 
-  await expect(
-    page.getByText(
-      'Your previous practice was left unfinished. No score or streak was changed.',
-    ),
-  ).toBeVisible()
+  await expect(page.getByText('Your saved position was restored.')).toBeVisible()
+  await expect(page.locator('.source-text')).toHaveAttribute('data-cursor', '1')
 })
 
 test('clears local data while another Key Trail tab is open', async ({

@@ -3,7 +3,10 @@ import type {
   LearningSupport,
   PracticeConfig,
 } from './types'
-import { buildPracticeTarget } from './text'
+import {
+  buildPracticeTextDocument,
+  normalizeAsciiText,
+} from './text'
 
 export interface PracticeSegmentRange {
   start: number
@@ -12,13 +15,19 @@ export interface PracticeSegmentRange {
 }
 
 export interface PracticeDocument {
+  source: string
   target: string
+  targetSourceIndices: number[]
   ranges: PracticeSegmentRange[]
 }
 
 type TextConfig = Pick<
   PracticeConfig,
-  'caseSensitive' | 'skipNonLetters' | 'skipPunctuation'
+  | 'practiceLowercase'
+  | 'practiceUppercase'
+  | 'practiceNumbers'
+  | 'practiceSymbols'
+  | 'practiceWhitespace'
 >
 
 export function buildPracticeDocument(
@@ -26,47 +35,71 @@ export function buildPracticeDocument(
   support: LearningSupport | undefined,
   config: TextConfig,
 ): PracticeDocument {
-  if (support === undefined) {
-    return {
-      target: buildPracticeTarget(content, config),
-      ranges: [],
-    }
-  }
-
-  const targetParts: string[] = []
+  const document = buildPracticeTextDocument(content, config)
   const ranges: PracticeSegmentRange[] = []
-  let cursor = 0
-
-  for (const segment of support.segments) {
-    const segmentTarget = buildPracticeTarget(segment.en, config)
-    if (!segmentTarget) {
-      continue
-    }
-    if (targetParts.length > 0) {
-      targetParts.push(' ')
-      cursor += 1
-    }
-    const start = cursor
-    targetParts.push(segmentTarget)
-    cursor += segmentTarget.length
-    ranges.push({ start, end: cursor, segment })
+  if (support === undefined) {
+    return { ...document, ranges }
   }
 
-  const target = targetParts.join('')
-  const fallbackTarget = buildPracticeTarget(content, config)
-  return target === fallbackTarget
-    ? { target, ranges }
-    : { target: fallbackTarget, ranges: [] }
+  let searchStart = 0
+  for (const segment of support.segments) {
+    const segmentSource = normalizeAsciiText(segment.en).text
+    const start = document.source.indexOf(segmentSource, searchStart)
+    if (start < 0) {
+      return { ...document, ranges: [] }
+    }
+    const end = start + segmentSource.length
+    ranges.push({ start, end, segment })
+    searchStart = end
+  }
+
+  const reconstructed = support.segments
+    .map((segment) => normalizeAsciiText(segment.en).text)
+    .join(' ')
+    .replace(/\s+/g, ' ')
+  const sourceForComparison = document.source.replace(/\s+/g, ' ')
+  return reconstructed === sourceForComparison
+    ? { ...document, ranges }
+    : { ...document, ranges: [] }
 }
 
 export function findCurrentLearningSegment(
   ranges: PracticeSegmentRange[],
-  cursor: number,
+  sourceCursor: number,
 ): LearningSegment | undefined {
   return ranges.find((range, index) => {
     const nextStart = ranges[index + 1]?.start ?? range.end
-    return cursor >= range.start && cursor < nextStart
+    return sourceCursor >= range.start && sourceCursor < nextStart
   })?.segment
+}
+
+export function getSourceCursor(
+  document: Pick<PracticeDocument, 'source' | 'targetSourceIndices'>,
+  targetCursor: number,
+): number {
+  return document.targetSourceIndices[targetCursor] ?? document.source.length
+}
+
+export function findTargetCursorAtSourceOffset(
+  document: Pick<PracticeDocument, 'target' | 'targetSourceIndices'>,
+  sourceOffset: number,
+): number {
+  if (document.target.length === 0) {
+    return 0
+  }
+  let lower = 0
+  let upper = document.targetSourceIndices.length
+  while (lower < upper) {
+    const middle = Math.floor((lower + upper) / 2)
+    if (document.targetSourceIndices[middle] < sourceOffset) {
+      lower = middle + 1
+    } else {
+      upper = middle
+    }
+  }
+  return lower < document.target.length
+    ? lower
+    : document.target.length - 1
 }
 
 export function isLearningSupport(value: unknown): value is LearningSupport {

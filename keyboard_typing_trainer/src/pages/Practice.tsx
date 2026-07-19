@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
+  MapPin,
   Pause,
   Play,
   RotateCcw,
@@ -30,15 +31,22 @@ import {
 } from '../domain/practiceEngine'
 import {
   buildPracticeDocument,
+  findTargetCursorAtSourceOffset,
   findCurrentLearningSegment,
+  getSourceCursor,
 } from '../domain/learningSupport'
 import {
   getCharacterSpeechLabel,
-  getCompletedWordBeforeCursor,
+  getWordRangeAtCursor,
 } from '../domain/text'
 import type { SessionRecord } from '../domain/types'
 import { useElapsedTime } from '../hooks/useElapsedTime'
 import { useI18n } from '../i18n'
+import {
+  clearPracticeDraft,
+  loadPracticeDraft,
+  savePracticeDraft,
+} from '../services/practiceDraft'
 import { speech } from '../services/speech'
 
 const ACTIVE_PRACTICE_KEY = 'key-trail-active-practice'
@@ -63,13 +71,20 @@ export default function Practice() {
       : undefined
   const content = course?.target ?? material?.normalizedText ?? ''
   const title = course?.title ?? material?.title ?? 'Practice'
+  const practiceId = `${kind ?? 'unknown'}:${id ?? 'unknown'}`
+  const contentFingerprint =
+    material?.contentHash ?? `course:${course?.id ?? 'unknown'}`
   const config = useMemo(
     () => ({
-      caseSensitive: course?.caseSensitive ?? settings.caseSensitive,
-      skipNonLetters: course ? false : settings.skipNonLetters,
-      skipPunctuation: course ? false : settings.skipPunctuation,
+      caseSensitive: course?.caseSensitive ?? true,
+      practiceLowercase: course ? true : settings.practiceLowercase,
+      practiceUppercase: course ? true : settings.practiceUppercase,
+      practiceNumbers: course ? true : settings.practiceNumbers,
+      practiceSymbols: course ? true : settings.practiceSymbols,
+      practiceWhitespace: course !== undefined,
       fingerHints: settings.fingerHints,
       speechMode: settings.speechMode,
+      speakCharacters: settings.speakCharacters,
     }),
     [course, settings],
   )
@@ -95,12 +110,12 @@ export default function Practice() {
     'idle' | 'saving' | 'failed'
   >('idle')
   const [inputFocused, setInputFocused] = useState(false)
+  const [restoredDraft, setRestoredDraft] = useState(false)
+  const [positionPickerOpen, setPositionPickerOpen] = useState(false)
+  const [positionOffset, setPositionOffset] = useState(0)
   const [needsPhysicalKeyboardNotice] = useState(() =>
     window.matchMedia('(hover: none) and (pointer: coarse)').matches,
   )
-  const [abandonedNotice] = useState(() => {
-    return sessionStorage.getItem(ACTIVE_PRACTICE_KEY) === 'true'
-  })
   const [sessionId] = useState(() => crypto.randomUUID())
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const continueRef = useRef<HTMLButtonElement>(null)
@@ -113,13 +128,16 @@ export default function Practice() {
   const pendingCharacterSpeech = useRef<string | null>(null)
   const pendingWordSpeech = useRef<string[]>([])
   const speechGeneration = useRef(0)
-  const completionSpeechPending = useRef(false)
+  const speechCleanupTimer = useRef<number | null>(null)
   const pendingResultPath = useRef<string | null>(null)
+  const lastQueuedWordStart = useRef<number | null>(null)
+  const restorationKey = useRef<string | null>(null)
   const saveInFlight = useRef(false)
   const completedSession = useRef<SessionRecord | null>(null)
   const mounted = useRef(false)
   const initialDataRevision = useRef(dataRevision)
   const elapsedMs = useElapsedTime(state)
+  const sourceCursor = getSourceCursor(practiceDocument, state.cursor)
   const liveAccuracy =
     state.correctAttempts + state.errorAttempts === 0
       ? 1
@@ -145,7 +163,6 @@ export default function Practice() {
     const path = pendingResultPath.current
     if (
       path === null ||
-      completionSpeechPending.current ||
       speechBusy.current !== null ||
       pendingWordSpeech.current.length > 0 ||
       pendingCharacterSpeech.current !== null ||
@@ -176,7 +193,7 @@ export default function Practice() {
     setSpeechError(null)
 
     try {
-      await speech.speak(prompt)
+      await speech.speak(prompt, priority === 'word' ? 0.95 : 0.8)
     } catch {
       if (speechGeneration.current === generation) {
         setSpeechError(text.practice.speechUnavailable)
@@ -193,7 +210,6 @@ export default function Practice() {
             void playPendingSpeech()
           }, CHARACTER_SPEECH_DELAY_MS)
         } else {
-          completionSpeechPending.current = false
           flushResultNavigation()
         }
       }
@@ -219,9 +235,6 @@ export default function Practice() {
     }
     if (completedSession.current === null) {
       const metrics = calculateMetrics(state)
-      completionSpeechPending.current =
-        settings.speechMode !== 'off' &&
-        getCompletedWordBeforeCursor(target, state.cursor) !== ''
       completedSession.current = {
         ...metrics,
         id: sessionId,
@@ -264,11 +277,9 @@ export default function Practice() {
     material?.id,
     material?.origin,
     sessionId,
-    settings.speechMode,
     state,
     text.practice.saveUnavailable,
     title,
-    target,
   ])
 
   useEffect(() => {
@@ -290,9 +301,31 @@ export default function Practice() {
   useEffect(() => {
     if (!loading && target && !courseLocked) {
       dispatch({ type: 'LOAD_TARGET', target, config })
+      const key = `${practiceId}:${contentFingerprint}`
+      if (restorationKey.current !== key) {
+        restorationKey.current = key
+        const draft = loadPracticeDraft(practiceId, contentFingerprint)
+        if (draft !== undefined && draft.sourceOffset > 0) {
+          const restoredCursor = findTargetCursorAtSourceOffset(
+            practiceDocument,
+            draft.sourceOffset,
+          )
+          dispatch({ type: 'SEEK', cursor: restoredCursor })
+          setRestoredDraft(true)
+        }
+      }
       focusInput()
     }
-  }, [config, courseLocked, focusInput, loading, target])
+  }, [
+    config,
+    contentFingerprint,
+    courseLocked,
+    focusInput,
+    loading,
+    practiceDocument,
+    practiceId,
+    target,
+  ])
 
   useEffect(() => {
     const pauseOnBlur = () => dispatch({ type: 'PAUSE', at: Date.now() })
@@ -315,6 +348,22 @@ export default function Practice() {
   }, [state.status])
 
   useEffect(() => {
+    if (state.status === 'completed') {
+      clearPracticeDraft(practiceId)
+      return
+    }
+    if (state.cursor > 0) {
+      savePracticeDraft(practiceId, contentFingerprint, sourceCursor)
+    }
+  }, [
+    contentFingerprint,
+    practiceId,
+    sourceCursor,
+    state.cursor,
+    state.status,
+  ])
+
+  useEffect(() => {
     if (
       state.status === 'completed' &&
       saveStatus === 'idle' &&
@@ -329,11 +378,23 @@ export default function Practice() {
     state.status,
   ])
 
-  useEffect(() => () => cancelSpeechPrompts(), [cancelSpeechPrompts])
+  useEffect(() => {
+    if (speechCleanupTimer.current !== null) {
+      window.clearTimeout(speechCleanupTimer.current)
+      speechCleanupTimer.current = null
+    }
+    return () => {
+      speechCleanupTimer.current = window.setTimeout(() => {
+        speechCleanupTimer.current = null
+        cancelSpeechPrompts()
+      }, 0)
+    }
+  }, [cancelSpeechPrompts])
 
   useEffect(() => {
     if (settings.speechMode === 'off' || state.status === 'paused') {
       lastSpeechCue.current = ''
+      lastQueuedWordStart.current = null
       cancelSpeechPrompts()
       return
     }
@@ -341,8 +402,12 @@ export default function Practice() {
     if (
       !target ||
       state.currentError !== null ||
-      !['ready', 'running', 'completed'].includes(state.status)
+      !['ready', 'running'].includes(state.status)
     ) {
+      if (state.status === 'completed') {
+        pendingCharacterSpeech.current = null
+        flushResultNavigation()
+      }
       return
     }
 
@@ -352,25 +417,31 @@ export default function Practice() {
     }
     lastSpeechCue.current = cue
 
-    const completedWord = getCompletedWordBeforeCursor(target, state.cursor)
-    let nextCharacterPrompt: string | null = null
-    if (state.status !== 'completed') {
-      const nextCharacter = target[state.cursor]
-      if (nextCharacter !== undefined) {
-        nextCharacterPrompt = getCharacterSpeechLabel(nextCharacter)
-      }
-    }
+    const wordRange = getWordRangeAtCursor(
+      practiceDocument.source,
+      sourceCursor,
+    )
+    const wordChanged =
+      wordRange !== undefined &&
+      wordRange.start !== lastQueuedWordStart.current
+    pendingCharacterSpeech.current =
+      config.speakCharacters && target[state.cursor] !== undefined
+        ? getCharacterSpeechLabel(target[state.cursor])
+        : null
 
-    pendingCharacterSpeech.current = nextCharacterPrompt
-    if (completedWord) {
-      pendingWordSpeech.current.push(completedWord)
+    if (wordChanged && wordRange !== undefined) {
+      lastQueuedWordStart.current = wordRange.start
+      pendingWordSpeech.current.push(wordRange.word)
       clearSpeechTimer()
       if (speechBusy.current === 'character') {
         speech.cancel()
       } else if (speechBusy.current === null) {
         void playPendingSpeech()
       }
-    } else if (speechBusy.current === null) {
+    } else if (
+      pendingCharacterSpeech.current !== null &&
+      speechBusy.current === null
+    ) {
       clearSpeechTimer()
       speechTimer.current = window.setTimeout(() => {
         speechTimer.current = null
@@ -380,10 +451,14 @@ export default function Practice() {
   }, [
     cancelSpeechPrompts,
     clearSpeechTimer,
+    config.speakCharacters,
+    flushResultNavigation,
     id,
     kind,
     playPendingSpeech,
+    practiceDocument.source,
     settings.speechMode,
+    sourceCursor,
     state.currentError,
     state.cursor,
     state.status,
@@ -467,7 +542,21 @@ export default function Practice() {
   const currentCharacter = target[state.cursor]
   const currentLearningSegment = findCurrentLearningSegment(
     practiceDocument.ranges,
-    state.cursor,
+    sourceCursor,
+  )
+  const maximumPosition = Math.max(practiceDocument.source.length - 1, 0)
+  const selectedTargetCursor = findTargetCursorAtSourceOffset(
+    practiceDocument,
+    positionOffset,
+  )
+  const selectedSourceCursor = getSourceCursor(
+    practiceDocument,
+    selectedTargetCursor,
+  )
+  const previewStart = Math.max(0, selectedSourceCursor - 80)
+  const previewEnd = Math.min(
+    practiceDocument.source.length,
+    selectedSourceCursor + 120,
   )
   const currentCharacterLabel =
     currentCharacter === ' ' ? text.common.space : currentCharacter
@@ -583,6 +672,18 @@ export default function Practice() {
         <button
           className="tool-button"
           type="button"
+          disabled={state.status === 'completed'}
+          onClick={() => {
+            setPositionOffset(Math.min(sourceCursor, maximumPosition))
+            setPositionPickerOpen(true)
+          }}
+        >
+          <MapPin aria-hidden="true" />
+          {text.practice.choosePosition}
+        </button>
+        <button
+          className="tool-button"
+          type="button"
           disabled={
             state.status === 'ready' || state.status === 'completed'
           }
@@ -607,7 +708,12 @@ export default function Practice() {
           onClick={() => {
             const confirmed = window.confirm(text.practice.restartConfirm)
             if (confirmed) {
+              cancelSpeechPrompts()
               lastSpeechCue.current = ''
+              lastQueuedWordStart.current = null
+              clearPracticeDraft(practiceId)
+              setRestoredDraft(false)
+              setPositionPickerOpen(false)
               dispatch({ type: 'RESTART', at: Date.now() })
               focusInput()
             } else if (state.status === 'paused') {
@@ -622,10 +728,104 @@ export default function Practice() {
         </button>
       </div>
 
-      {abandonedNotice && (
+      {restoredDraft && (
         <div className="inline-notice" role="status">
-          {text.practice.abandonedNotice}
+          {text.practice.restoredNotice}
         </div>
+      )}
+
+      {positionPickerOpen && (
+        <section
+          className="position-picker paper-panel"
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="position-picker-title"
+        >
+          <div>
+            <span className="eyebrow">{text.practice.choosePosition}</span>
+            <h2 id="position-picker-title">{text.practice.positionTitle}</h2>
+            <p>{text.practice.positionDescription}</p>
+          </div>
+          <label>
+            <span>
+              {text.practice.sourcePosition(
+                selectedSourceCursor,
+                practiceDocument.source.length,
+              )}
+            </span>
+            <input
+              type="range"
+              min="0"
+              max={maximumPosition}
+              value={positionOffset}
+              onChange={(event) =>
+                setPositionOffset(Number(event.target.value))
+              }
+            />
+          </label>
+          <p className="position-preview" aria-live="polite">
+            {previewStart > 0 && '...'}
+            {practiceDocument.source.slice(
+              previewStart,
+              selectedSourceCursor,
+            )}
+            <mark>
+              {practiceDocument.source[selectedSourceCursor] ?? ''}
+            </mark>
+            {practiceDocument.source.slice(
+              selectedSourceCursor + 1,
+              previewEnd,
+            )}
+            {previewEnd < practiceDocument.source.length && '...'}
+          </p>
+          <div className="button-row">
+            <button
+              className="button button-primary"
+              type="button"
+              onClick={() => {
+                const hasAttempt =
+                  state.correctAttempts > 0 || state.errorAttempts > 0
+                if (
+                  hasAttempt &&
+                  !window.confirm(text.practice.seekConfirm)
+                ) {
+                  return
+                }
+                cancelSpeechPrompts()
+                lastSpeechCue.current = ''
+                lastQueuedWordStart.current = null
+                setRestoredDraft(false)
+                dispatch({
+                  type: 'SEEK',
+                  cursor: selectedTargetCursor,
+                })
+                if (selectedTargetCursor > 0) {
+                  savePracticeDraft(
+                    practiceId,
+                    contentFingerprint,
+                    selectedSourceCursor,
+                  )
+                } else {
+                  clearPracticeDraft(practiceId)
+                }
+                setPositionPickerOpen(false)
+                focusInput()
+              }}
+            >
+              {text.practice.startHere}
+            </button>
+            <button
+              className="button button-quiet"
+              type="button"
+              onClick={() => {
+                setPositionPickerOpen(false)
+                focusInput()
+              }}
+            >
+              {text.practice.cancelPosition}
+            </button>
+          </div>
+        </section>
       )}
 
       <div
@@ -634,8 +834,11 @@ export default function Practice() {
         aria-label={text.practice.typingSurface}
       >
         <PracticeText
-          target={target}
-          cursor={state.cursor}
+          source={practiceDocument.source}
+          sourceCursor={sourceCursor}
+          targetCursor={state.cursor}
+          targetLength={target.length}
+          currentCharacter={currentCharacter ?? ''}
           currentError={state.currentError}
           progressLabel={text.practice.characterProgress}
         />

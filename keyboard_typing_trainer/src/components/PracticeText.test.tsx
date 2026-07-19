@@ -7,8 +7,11 @@ describe('PracticeText', () => {
     const target = `${'a'.repeat(1024 * 1024 - 1)}z`
     const { container } = render(
       <PracticeText
-        target={target}
-        cursor={target.length - 1}
+        source={target}
+        sourceCursor={target.length - 1}
+        targetCursor={target.length - 1}
+        targetLength={target.length}
+        currentCharacter="z"
         currentError={null}
         progressLabel={(cursor, total) => `${cursor}/${total}`}
       />,
@@ -17,6 +20,7 @@ describe('PracticeText', () => {
     const source = container.querySelector('.source-text')
     expect(source).toHaveAttribute('data-target-length', String(target.length))
     expect(source).toHaveAttribute('data-cursor', String(target.length - 1))
+    expect(source).toHaveAttribute('data-source-length', String(target.length))
     expect(source?.querySelectorAll('span').length).toBeLessThanOrEqual(1202)
     expect(source?.textContent).toContain('z')
     expect(screen.getByText(`${target.length - 1}/${target.length}`)).toBeVisible()

@@ -38,7 +38,55 @@ import {
 } from './appData'
 
 function normalizeSettings(settings: AppSettings | undefined): AppSettings {
-  return { ...DEFAULT_SETTINGS, ...(settings ?? {}) }
+  const saved = (settings ?? {}) as Partial<AppSettings> & {
+    skipNonLetters?: boolean
+    skipPunctuation?: boolean
+  }
+  const hasCharacterSet =
+    typeof saved.practiceLowercase === 'boolean' ||
+    typeof saved.practiceUppercase === 'boolean' ||
+    typeof saved.practiceNumbers === 'boolean' ||
+    typeof saved.practiceSymbols === 'boolean'
+  const characterSet = hasCharacterSet
+    ? {
+        practiceLowercase:
+          saved.practiceLowercase ?? DEFAULT_SETTINGS.practiceLowercase,
+        practiceUppercase:
+          saved.practiceUppercase ?? DEFAULT_SETTINGS.practiceUppercase,
+        practiceNumbers:
+          saved.practiceNumbers ?? DEFAULT_SETTINGS.practiceNumbers,
+        practiceSymbols:
+          saved.practiceSymbols ?? DEFAULT_SETTINGS.practiceSymbols,
+      }
+    : {
+        practiceLowercase: true,
+        practiceUppercase: true,
+        practiceNumbers: saved.skipNonLetters !== true,
+        practiceSymbols:
+          saved.skipNonLetters !== true &&
+          saved.skipPunctuation !== true,
+      }
+  const hasSelection = Object.values(characterSet).some(Boolean)
+
+  return {
+    fingerHints: saved.fingerHints ?? DEFAULT_SETTINGS.fingerHints,
+    soundEnabled: saved.soundEnabled ?? DEFAULT_SETTINGS.soundEnabled,
+    reduceMotion: saved.reduceMotion ?? DEFAULT_SETTINGS.reduceMotion,
+    speechMode: saved.speechMode ?? DEFAULT_SETTINGS.speechMode,
+    speakCharacters:
+      saved.speakCharacters ?? DEFAULT_SETTINGS.speakCharacters,
+    language: saved.language ?? DEFAULT_SETTINGS.language,
+    showChineseSupport:
+      saved.showChineseSupport ?? DEFAULT_SETTINGS.showChineseSupport,
+    ...(hasSelection
+      ? characterSet
+      : {
+          practiceLowercase: true,
+          practiceUppercase: false,
+          practiceNumbers: false,
+          practiceSymbols: false,
+        }),
+  }
 }
 
 export function AppDataProvider({ children }: { children: ReactNode }) {

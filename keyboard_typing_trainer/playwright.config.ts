@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import path from 'node:path'
 
 const runtimeDirectory = path.join(process.cwd(), '.runtime')
+const testPort = process.env.KEY_TRAIL_TEST_PORT ?? '5173'
 mkdirSync(runtimeDirectory, { recursive: true, mode: 0o700 })
 
 export default defineConfig({
@@ -12,12 +13,12 @@ export default defineConfig({
   retries: 0,
   reporter: 'list',
   use: {
-    baseURL: 'http://127.0.0.1:5173',
+    baseURL: `http://127.0.0.1:${testPort}`,
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'npm run dev -- --host 127.0.0.1',
-    url: 'http://127.0.0.1:5173',
+    command: `npm run dev -- --host 127.0.0.1 --port ${testPort}`,
+    url: `http://127.0.0.1:${testPort}`,
     reuseExistingServer: true,
   },
   projects: [

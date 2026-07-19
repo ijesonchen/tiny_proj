@@ -8,12 +8,23 @@ export type PracticeStatus =
 export type SpeechMode = 'off' | 'automatic' | 'manual' | 'delayed-error'
 export type UiLanguage = 'en' | 'zh'
 
+export interface PracticeCharacterSet {
+  practiceLowercase: boolean
+  practiceUppercase: boolean
+  practiceNumbers: boolean
+  practiceSymbols: boolean
+}
+
 export interface PracticeConfig {
   caseSensitive: boolean
-  skipNonLetters: boolean
-  skipPunctuation: boolean
+  practiceLowercase: boolean
+  practiceUppercase: boolean
+  practiceNumbers: boolean
+  practiceSymbols: boolean
+  practiceWhitespace: boolean
   fingerHints: boolean
   speechMode: SpeechMode
+  speakCharacters: boolean
 }
 
 export interface KeyStats {
@@ -49,6 +60,7 @@ export type PracticeAction =
   | { type: 'RESUME'; at: number }
   | { type: 'ABANDON'; at: number }
   | { type: 'RESTART'; at: number }
+  | { type: 'SEEK'; cursor: number }
 
 export interface SessionMetrics {
   correctCharacters: number
@@ -159,9 +171,11 @@ export interface AppSettings {
   soundEnabled: boolean
   reduceMotion: boolean
   speechMode: SpeechMode
+  speakCharacters: boolean
   language: UiLanguage
   showChineseSupport: boolean
-  caseSensitive: boolean
-  skipNonLetters: boolean
-  skipPunctuation: boolean
+  practiceLowercase: boolean
+  practiceUppercase: boolean
+  practiceNumbers: boolean
+  practiceSymbols: boolean
 }

@@ -11,13 +11,18 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useAppData } from '../context/appData'
-import type { AppSettings, UiLanguage } from '../domain/types'
+import type {
+  AppSettings,
+  PracticeCharacterSet,
+  UiLanguage,
+} from '../domain/types'
 import { useI18n } from '../i18n'
 
 interface SettingToggleProps {
   checked: boolean
   label: string
   description: string
+  disabled?: boolean
   onChange: (checked: boolean) => void
 }
 
@@ -25,6 +30,7 @@ function SettingToggle({
   checked,
   label,
   description,
+  disabled = false,
   onChange,
 }: SettingToggleProps) {
   return (
@@ -36,6 +42,7 @@ function SettingToggle({
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
       <span className="toggle-track" aria-hidden="true">
@@ -90,6 +97,26 @@ export default function Settings() {
 
   function patchSettings(patch: Partial<AppSettings>) {
     void updateSettings({ ...settings, ...patch })
+  }
+
+  const characterSetKeys: Array<keyof PracticeCharacterSet> = [
+    'practiceLowercase',
+    'practiceUppercase',
+    'practiceNumbers',
+    'practiceSymbols',
+  ]
+  const selectedCharacterSets = characterSetKeys.filter(
+    (key) => settings[key],
+  ).length
+
+  function patchCharacterSet(
+    key: keyof PracticeCharacterSet,
+    checked: boolean,
+  ) {
+    if (!checked && selectedCharacterSets === 1) {
+      return
+    }
+    patchSettings({ [key]: checked } as Partial<AppSettings>)
   }
 
   async function clearLocalData(kind: 'history' | 'everything') {
@@ -188,6 +215,15 @@ export default function Settings() {
               patchSettings({ speechMode: enabled ? 'automatic' : 'off' })
             }
           />
+          <SettingToggle
+            checked={settings.speakCharacters}
+            disabled={settings.speechMode === 'off'}
+            label={text.settings.speakCharactersLabel}
+            description={text.settings.speakCharactersDescription}
+            onChange={(speakCharacters) =>
+              patchSettings({ speakCharacters })
+            }
+          />
           <p className="settings-note">{text.settings.speechNote}</p>
         </section>
 
@@ -199,38 +235,17 @@ export default function Settings() {
               <h2>{text.settings.matchingTitle}</h2>
             </div>
           </div>
-          <SettingToggle
-            checked={settings.caseSensitive}
-            label={text.settings.caseSensitiveLabel}
-            description={text.settings.caseSensitiveDescription}
-            onChange={(caseSensitive) => patchSettings({ caseSensitive })}
-          />
-          <SettingToggle
-            checked={settings.skipNonLetters}
-            label={text.settings.skipNonLettersLabel}
-            description={text.settings.skipNonLettersDescription}
-            onChange={(skipNonLetters) =>
-              patchSettings({
-                skipNonLetters,
-                skipPunctuation: skipNonLetters
-                  ? false
-                  : settings.skipPunctuation,
-              })
-            }
-          />
-          <SettingToggle
-            checked={settings.skipPunctuation}
-            label={text.settings.skipPunctuationLabel}
-            description={text.settings.skipPunctuationDescription}
-            onChange={(skipPunctuation) =>
-              patchSettings({
-                skipPunctuation,
-                skipNonLetters: skipPunctuation
-                  ? false
-                  : settings.skipNonLetters,
-              })
-            }
-          />
+          <p className="settings-note">{text.settings.characterSetNote}</p>
+          {characterSetKeys.map((key) => (
+            <SettingToggle
+              key={key}
+              checked={settings[key]}
+              disabled={settings[key] && selectedCharacterSets === 1}
+              label={text.settings.characterSet[key].label}
+              description={text.settings.characterSet[key].description}
+              onChange={(checked) => patchCharacterSet(key, checked)}
+            />
+          ))}
         </section>
 
         <section className="settings-card privacy-card">
